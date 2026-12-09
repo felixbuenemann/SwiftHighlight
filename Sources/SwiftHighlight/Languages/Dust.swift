@@ -10,6 +10,7 @@ public func dustLanguage(_ hljs: HighlightJS) -> Language {
 
     lang.aliases = ["dst"]
     lang.caseInsensitive = true
+    lang.subLanguage = .single("xml")
     lang.contains = [
         .mode({
             let mode = Mode()

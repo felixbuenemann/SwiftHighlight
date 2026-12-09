@@ -1,193 +1,282 @@
-// Manually ported from highlight.js
+// Auto-generated from highlight.js
 // Language: java
 
 import Foundation
 
-/// Java language definition
+/// java language definition
 public func javaLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+    let mode4 = Mode()
+    let mode5 = Mode()
+    let mode6 = Mode()
+    let mode7 = Mode()
+    let keywords1: Keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": ["synchronized", "abstract", "private", "var", "static", "if", "const ", "for", "while", "strictfp", "finally", "protected", "import", "native", "final", "void", "enum", "else", "break", "transient", "catch", "instanceof", "volatile", "case", "assert", "package", "default", "public", "try", "switch", "continue", "throws", "module", "requires", "exports", "do", "sealed", "yield", "permits", "goto", "when"] as Any, "literal": ["false", "true", "null"] as Any, "type": ["char", "boolean", "long", "float", "int", "byte", "short", "double"] as Any, "built_in": ["super", "this"] as Any])
+
     lang.name = "Java"
-    lang.aliases = ["java", "jsp"]
-
-    let JAVA_KEYWORDS = [
-        "synchronized", "abstract", "private", "var", "static", "if", "const", "for", "while",
-        "strictfp", "finally", "protected", "import", "native", "final", "void", "enum", "else",
-        "break", "transient", "catch", "instanceof", "volatile", "case", "assert", "package",
-        "default", "public", "try", "switch", "continue", "throws", "protected", "public",
-        "private", "module", "requires", "exports", "do", "sealed", "yield", "permits", "goto", "when"
-    ].joined(separator: " ")
-
-    let JAVA_LITERALS = "true false null"
-
-    let JAVA_TYPES = [
-        "char", "boolean", "long", "float", "int", "short", "double", "byte"
-    ].joined(separator: " ")
-
-    let JAVA_BUILT_IN = [
-        "super", "this"
-    ].joined(separator: " ")
-
-    lang.keywords = .grouped([
-        "keyword": JAVA_KEYWORDS as Any,
-        "literal": JAVA_LITERALS as Any,
-        "type": JAVA_TYPES as Any,
-        "built_in": JAVA_BUILT_IN as Any
-    ])
-
-    // Java number patterns
-    let NUMBER = Mode()
-    NUMBER.scope = .single("number")
-    NUMBER.relevance = 0
-    NUMBER.variants = [
-        // Decimal floating-point with exponent
-        {
-            let m = Mode()
-            m.begin = .regex("\\b([0-9](_*[0-9])*)(\\.[0-9](_*[0-9])*)?[eE][+-]?[0-9](_*[0-9])*[fFdD]?\\b")
-            return m
-        }(),
-        // Decimal floating-point without exponent
-        {
-            let m = Mode()
-            m.begin = .regex("\\b([0-9](_*[0-9])*)((\\.[0-9](_*[0-9])*)[fFdD]?\\b|\\.([fFdD]\\b)?)")
-            return m
-        }(),
-        // Fractional part
-        {
-            let m = Mode()
-            m.begin = .regex("(\\.[0-9](_*[0-9])*)[fFdD]?\\b")
-            return m
-        }(),
-        // Decimal integer with suffix
-        {
-            let m = Mode()
-            m.begin = .regex("\\b([0-9](_*[0-9])*)[fFdD]\\b")
-            return m
-        }(),
-        // Hexadecimal floating-point
-        {
-            let m = Mode()
-            m.begin = .regex("\\b0[xX](([0-9a-fA-F](_*[0-9a-fA-F])*)\\.?|([0-9a-fA-F](_*[0-9a-fA-F])*)?\\.([0-9a-fA-F](_*[0-9a-fA-F])*))[pP][+-]?[0-9](_*[0-9])*[fFdD]?\\b")
-            return m
-        }(),
-        // Decimal integer
-        {
-            let m = Mode()
-            m.begin = .regex("\\b(0|[1-9](_*[0-9])*)[lL]?\\b")
-            return m
-        }(),
-        // Hexadecimal integer
-        {
-            let m = Mode()
-            m.begin = .regex("\\b0[xX]([0-9a-fA-F](_*[0-9a-fA-F])*)[lL]?\\b")
-            return m
-        }(),
-        // Octal integer
-        {
-            let m = Mode()
-            m.begin = .regex("\\b0(_*[0-7])*[lL]?\\b")
-            return m
-        }(),
-        // Binary integer
-        {
-            let m = Mode()
-            m.begin = .regex("\\b0[bB][01](_*[01])*[lL]?\\b")
-            return m
-        }()
-    ]
-
-    // String
-    let STRING = Mode()
-    STRING.scope = .single("string")
-    STRING.begin = .regex("\"")
-    STRING.end = .regex("\"")
-    STRING.illegal = .regex("\\n")
-    STRING.contains = [.mode(CommonModes.BACKSLASH_ESCAPE())]
-
-    // Text block (multiline string)
-    let TEXT_BLOCK = Mode()
-    TEXT_BLOCK.scope = .single("string")
-    TEXT_BLOCK.begin = .regex("\"\"\"")
-    TEXT_BLOCK.end = .regex("\"\"\"")
-    TEXT_BLOCK.contains = [.mode(CommonModes.BACKSLASH_ESCAPE())]
-
-    // Character literal
-    let CHAR = Mode()
-    CHAR.scope = .single("string")
-    CHAR.begin = .regex("'")
-    CHAR.end = .regex("'")
-    CHAR.illegal = .regex("[^\\\\]'")
-    CHAR.contains = [.mode(CommonModes.BACKSLASH_ESCAPE())]
-
-    // Annotation params
-    let ANNOTATION_PARAMS = Mode()
-    ANNOTATION_PARAMS.begin = .regex("\\(")
-    ANNOTATION_PARAMS.end = .regex("\\)")
-    ANNOTATION_PARAMS.contains = [
-        .mode(STRING),
-        .mode(NUMBER),
-        .selfReference
-    ]
-
-    // Annotation
-    let ANNOTATION = Mode()
-    ANNOTATION.scope = .single("meta")
-    ANNOTATION.begin = .regex("@[A-Za-z][A-Za-z0-9_]*")
-    ANNOTATION.contains = [.mode(ANNOTATION_PARAMS)]
-
-    // Extends/implements keywords
-    let EXTENDS_KW = Mode()
-    EXTENDS_KW.beginKeywords = "extends implements permits"
-
-    // Class title
-    let CLASS_TITLE = Mode()
-    CLASS_TITLE.scope = .single("title.class")
-    CLASS_TITLE.begin = .regex("[A-Za-z_][A-Za-z0-9_]*")
-    CLASS_TITLE.relevance = 0
-
-    // Class declaration
-    let CLASS = Mode()
-    CLASS.beginKeywords = "class interface enum record"
-    CLASS.end = .regex("[{;=]")
-    CLASS.excludeEnd = true
-    CLASS.relevance = 0
-    CLASS.contains = [.mode(EXTENDS_KW), .mode(CLASS_TITLE)]
-
-    // Method declaration
-    let METHOD = Mode()
-    METHOD.scope = .single("title.function")
-    METHOD.begin = .regex("[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()")
-    METHOD.relevance = 0
-
-    // Generic type
-    let GENERIC_TYPE = Mode()
-    GENERIC_TYPE.scope = .single("type")
-    GENERIC_TYPE.begin = .regex("[A-Z][A-Za-z0-9_]*")
-
-    // Generic type parameters
-    let GENERICS = Mode()
-    GENERICS.begin = .regex("<")
-    GENERICS.end = .regex(">")
-    GENERICS.contains = [.mode(GENERIC_TYPE), .selfReference]
-
-    // Type
-    let TYPE = Mode()
-    TYPE.scope = .single("type")
-    TYPE.begin = .regex("\\b[A-Z][A-Za-z0-9_]*\\b")
-    TYPE.relevance = 0
-
+    lang.aliases = ["jsp"]
+    lang.keywords = keywords1
+    lang.illegal = .regex("<\\/|#")
     lang.contains = [
-        .mode(CommonModes.C_LINE_COMMENT_MODE()),
-        .mode(CommonModes.C_BLOCK_COMMENT_MODE()),
-        .mode(TEXT_BLOCK),
-        .mode(STRING),
-        .mode(CHAR),
-        .mode(ANNOTATION),
-        .mode(CLASS),
-        .mode(METHOD),
-        .mode(NUMBER),
-        .mode(GENERICS),
-        .mode(TYPE)
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("comment")
+            mode.begin = .regex("/\\*\\*")
+            mode.end = .regex("\\*/")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("\\w+@")
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("@[A-Za-z]+")
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+                    return mode
+                }()),
+            ]
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("import java\\.[a-z]+\\.")
+            mode.keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": "import" as Any])
+            mode.relevance = 2
+            return mode
+        }()),
+        .mode(mode1),
+        .mode(mode2),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("\"\"\"")
+            mode.end = .regex("\"\"\"")
+            mode.scope = .single("string")
+            mode.contains = [
+                .mode(mode3),
+            ]
+            return mode
+        }()),
+        .mode(mode4),
+        .mode(mode5),
+        .mode({
+            let mode = Mode()
+            mode.match = .array([.regex("\\b(?:class|interface|enum|extends|implements|new)"), .regex("\\s+"), .regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*")])
+            mode.scope = .multi([1: "keyword", 3: "title.class"])
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("non-sealed")
+            mode.scope = .single("keyword")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.beginKeywords = "new throw return else yield assert"
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .array([.regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*"), .regex("(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?\\s+"), .regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*"), .regex("(?:(?:\\s*\\[\\s*\\])+)?"), .regex("\\s*"), .regex("=(?!=)")])
+            mode.scope = .multi([1: "type", 3: "variable", 6: "operator"])
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .array([.regex("record"), .regex("\\s+"), .regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*")])
+            mode.scope = .multi([1: "keyword", 3: "title.class"])
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("params")
+                    mode.begin = .regex("\\(")
+                    mode.end = .regex("\\)")
+                    mode.keywords = keywords1
+                    mode.relevance = 0
+                    mode.contains = [
+                        .mode(mode2),
+                    ]
+                    mode.endsParent = true
+                    return mode
+                }()),
+                .mode(mode1),
+                .mode(mode2),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .array([.regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*"), .regex("(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:\\s*<\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)(?:\\s*,\\s*(?:\\?(?:\\s+(?:extends|super)\\s+[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?)?|[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*(?:\\.[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*)*(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?))*\\s*>)?(?:(?:\\s*\\[\\s*\\])+)?\\s+"), .regex("[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*"), .regex("\\s*(?=\\()")])
+            mode.scope = .multi([1: "type", 3: "title.function"])
+            mode.keywords = keywords1
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("params")
+                    mode.begin = .regex("\\(")
+                    mode.end = .regex("\\)")
+                    mode.keywords = keywords1
+                    mode.relevance = 0
+                    mode.contains = [
+                        .mode(mode6),
+                        .mode(mode4),
+                        .mode(mode5),
+                        .mode(mode7),
+                        .mode(mode2),
+                    ]
+                    return mode
+                }()),
+                .mode(mode1),
+                .mode(mode2),
+            ]
+            return mode
+        }()),
+        .mode(mode7),
+        .mode(mode6),
     ]
+
+    mode1.scope = .single("comment")
+    mode1.begin = .regex("//")
+    mode1.end = .regex("$")
+    mode1.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+
+    mode2.scope = .single("comment")
+    mode2.begin = .regex("/\\*")
+    mode2.end = .regex("\\*/")
+    mode2.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+
+    mode3.begin = .regex("\\\\[\\s\\S]")
+    mode3.relevance = 0
+
+    mode4.scope = .single("string")
+    mode4.begin = .regex("'")
+    mode4.end = .regex("'")
+    mode4.illegal = .regex("\\n")
+    mode4.contains = [
+        .mode(mode3),
+    ]
+
+    mode5.scope = .single("string")
+    mode5.begin = .regex("\"")
+    mode5.end = .regex("\"")
+    mode5.illegal = .regex("\\n")
+    mode5.contains = [
+        .mode(mode3),
+    ]
+
+    mode6.scope = .single("meta")
+    mode6.begin = .regex("@[À-ʸa-zA-Z_$][À-ʸa-zA-Z_$0-9]*")
+    mode6.contains = [
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("\\(")
+            mode.end = .regex("\\)")
+            mode.contains = [
+                .selfReference,
+            ]
+            return mode
+        }()),
+    ]
+
+    mode7.scope = .single("number")
+    mode7.variants = [
+        {
+            let mode = Mode()
+            mode.begin = .regex("(\\b([0-9](_*[0-9])*)((\\.([0-9](_*[0-9])*))|\\.)?|(\\.([0-9](_*[0-9])*)))[eE][+-]?([0-9](_*[0-9])*)[fFdD]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b([0-9](_*[0-9])*)((\\.([0-9](_*[0-9])*))[fFdD]?\\b|\\.([fFdD]\\b)?)")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("(\\.([0-9](_*[0-9])*))[fFdD]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b([0-9](_*[0-9])*)[fFdD]\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b0[xX](([0-9a-fA-F](_*[0-9a-fA-F])*)\\.?|([0-9a-fA-F](_*[0-9a-fA-F])*)?\\.([0-9a-fA-F](_*[0-9a-fA-F])*))[pP][+-]?([0-9](_*[0-9])*)[fFdD]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b(0|[1-9](_*[0-9])*)[lL]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b0[xX]([0-9a-fA-F](_*[0-9a-fA-F])*)[lL]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b0(_*[0-7])*[lL]?\\b")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b0[bB][01](_*[01])*[lL]?\\b")
+            return mode
+        }(),
+    ]
+    mode7.relevance = 0
 
     return lang
 }

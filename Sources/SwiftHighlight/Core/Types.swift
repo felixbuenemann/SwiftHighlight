@@ -41,9 +41,14 @@ public struct HighlightResult {
 
 /// Internal state carried between highlight passes (sub-language embedding, continuations).
 /// Not exposed in the public API.
+internal struct HighlightModeFrame {
+    let mode: CompiledMode
+    let response: Response
+}
+
 internal struct HighlightInternalState {
-    var top: CompiledMode?
-    var emitter: TokenTreeEmitter?
+    let stack: [HighlightModeFrame]
+    let emitter: TokenTreeEmitter
 }
 
 /// Result of auto-detection highlighting
@@ -376,12 +381,10 @@ public struct MatchData {
     /// Get a capture group by index (adjusted by groupOffset for combined regexes)
     public func group(_ index: Int) -> String? {
         let adjusted = index + groupOffset
-        guard adjusted < match.numberOfRanges else { return nil }
+        guard adjusted >= 0, adjusted < match.numberOfRanges else { return nil }
         let range = match.range(at: adjusted)
         guard range.location != NSNotFound else { return nil }
-        let start = input.index(input.startIndex, offsetBy: range.location)
-        let end = input.index(start, offsetBy: range.length)
-        return String(input[start..<end])
+        return (input as NSString).substring(with: range)
     }
 }
 

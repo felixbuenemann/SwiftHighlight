@@ -6,15 +6,15 @@ import Foundation
 /// diff language definition
 public func diffLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "Diff"
 
+    lang.name = "Diff"
     lang.aliases = ["patch"]
     lang.contains = [
         .mode({
             let mode = Mode()
-            mode.begin = .regex("(?:/^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@/|/^@@ +-\\d+ +\\+\\d+,\\d+ +@@/|/^@@ +-\\d+,\\d+ +\\+\\d+ +@@/|/^@@ +-\\d+ +\\+\\d+ +@@/|/^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$/|/^--- +\\d+,\\d+ +----$/)")
             mode.scope = .single("meta")
             mode.relevance = 10
+            mode.match = .regex("(?:^@@ +-\\d+,\\d+ +\\+\\d+,\\d+ +@@|^@@ +-\\d+ +\\+\\d+,\\d+ +@@|^@@ +-\\d+,\\d+ +\\+\\d+ +@@|^@@ +-\\d+ +\\+\\d+ +@@|^\\*\\*\\* +\\d+,\\d+ +\\*\\*\\*\\*$|^--- +\\d+,\\d+ +----$)")
             return mode
         }()),
         .mode({
@@ -23,13 +23,13 @@ public func diffLanguage(_ hljs: HighlightJS) -> Language {
             mode.variants = [
                 {
                     let mode = Mode()
-                    mode.begin = .regex("(?:/Index: /|/^index/|/={3,}/|/^-{3}/|/^\\*{3} /|/^\\+{3}/|/^diff --git/)")
+                    mode.begin = .regex("(?:Index: |^index|={3,}|^-{3}|^\\*{3} |^\\+{3}|^diff --git)")
                     mode.end = .regex("$")
                     return mode
                 }(),
                 {
                     let mode = Mode()
-                    mode.begin = .regex("^\\*{15}$")
+                    mode.match = .regex("^\\*{15}$")
                     return mode
                 }(),
             ]
@@ -37,23 +37,23 @@ public func diffLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
+            mode.scope = .single("addition")
             mode.begin = .regex("^\\+")
             mode.end = .regex("$")
-            mode.scope = .single("addition")
             return mode
         }()),
         .mode({
             let mode = Mode()
+            mode.scope = .single("deletion")
             mode.begin = .regex("^-")
             mode.end = .regex("$")
-            mode.scope = .single("deletion")
             return mode
         }()),
         .mode({
             let mode = Mode()
+            mode.scope = .single("addition")
             mode.begin = .regex("^!")
             mode.end = .regex("$")
-            mode.scope = .single("addition")
             return mode
         }()),
     ]

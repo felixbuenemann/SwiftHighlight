@@ -6,13 +6,14 @@ import Foundation
 /// mojolicious language definition
 public func mojoliciousLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "Mojolicious"
 
+    lang.name = "Mojolicious"
+    lang.subLanguage = .single("xml")
     lang.contains = [
         .mode({
             let mode = Mode()
-            mode.begin = .regex("^__(END|DATA)__$")
             mode.scope = .single("meta")
+            mode.begin = .regex("^__(END|DATA)__$")
             return mode
         }()),
         .mode({
@@ -26,9 +27,9 @@ public func mojoliciousLanguage(_ hljs: HighlightJS) -> Language {
             let mode = Mode()
             mode.begin = .regex("<%{1,2}={0,2}")
             mode.end = .regex("={0,1}%>")
+            mode.subLanguage = .single("perl")
             mode.excludeBegin = true
             mode.excludeEnd = true
-            mode.subLanguage = .single("perl")
             return mode
         }()),
     ]

@@ -1,97 +1,128 @@
-// Language: WebAssembly
-// Category: web, common
+// Auto-generated from highlight.js
+// Language: wasm
 
 import Foundation
 
-/// WebAssembly language definition
+/// wasm language definition
 public func wasmLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
+
     lang.name = "WebAssembly"
-
-    let keywords = [
-        "anyfunc", "block", "br", "br_if", "br_table", "call", "call_indirect",
-        "data", "drop", "elem", "else", "end", "export", "func", "global.get",
-        "global.set", "local.get", "local.set", "local.tee", "get_global",
-        "get_local", "global", "if", "import", "local", "loop", "memory",
-        "memory.grow", "memory.size", "module", "mut", "nop", "offset", "param",
-        "result", "return", "select", "set_global", "set_local", "start",
-        "table", "tee_local", "then", "type", "unreachable"
-    ]
-
-    lang.keywords = .grouped([
-        "keyword": keywords.joined(separator: " ") as Any
-    ])
-
-    // Block comment (; ... ;)
-    let BLOCK_COMMENT = Mode()
-    BLOCK_COMMENT.scope = .single("comment")
-    BLOCK_COMMENT.begin = .regex("\\(;")
-    BLOCK_COMMENT.end = .regex(";\\)")
-    BLOCK_COMMENT.contains = [.selfReference]
-
-    // Line comment
-    let LINE_COMMENT = Mode()
-    LINE_COMMENT.scope = .single("comment")
-    LINE_COMMENT.begin = .regex(";;")
-    LINE_COMMENT.end = .regex("$")
-
-    // Function reference
-    let FUNC_REF = Mode()
-    FUNC_REF.begin = .regex("(func|call|call_indirect)\\s+(\\$[^\\s)]+)")
-    FUNC_REF.beginScope = .multi([1: "keyword", 2: "title.function"])
-
-    // Variable/argument
-    let ARGUMENT = Mode()
-    ARGUMENT.scope = .single("variable")
-    ARGUMENT.begin = .regex("\\$[\\w_]+")
-
-    // Parentheses
-    let PARENS = Mode()
-    PARENS.scope = .single("punctuation")
-    PARENS.begin = .regex("(\\((?!;)|\\))+")
-    PARENS.relevance = 0
-
-    // Numbers
-    let NUMBER = Mode()
-    NUMBER.scope = .single("number")
-    NUMBER.begin = .regex("[+-]?\\b(?:\\d(?:_?\\d)*(?:\\.\\d(?:_?\\d)*)?(?:[eE][+-]?\\d(?:_?\\d)*)?|0x[\\da-fA-F](?:_?[\\da-fA-F])*(?:\\.[\\da-fA-F](?:_?[\\da-fA-D])*)?(?:[pP][+-]?\\d(?:_?\\d)*)?)\\b|\\binf\\b|\\bnan(?::0x[\\da-fA-F](?:_?[\\da-fA-D])*)?\\b")
-    NUMBER.relevance = 0
-
-    // Type
-    let TYPE = Mode()
-    TYPE.scope = .single("type")
-    TYPE.begin = .regex("(i32|i64|f32|f64)(?!\\.)")
-
-    // Math operations
-    let MATH_OPERATIONS = Mode()
-    MATH_OPERATIONS.scope = .single("keyword")
-    MATH_OPERATIONS.begin = .regex("\\b(f32|f64|i32|i64)(?:\\.(?:abs|add|and|ceil|clz|const|convert_[su]/i(?:32|64)|copysign|ctz|demote/f64|div(?:_[su])?|eqz?|extend_[su]/i32|floor|ge(?:_[su])?|gt(?:_[su])?|le(?:_[su])?|load(?:(?:8|16|32)_[su])?|lt(?:_[su])?|max|min|mul|nearest|neg?|or|popcnt|promote/f32|reinterpret/[fi](?:32|64)|rem_[su]|rot[lr]|shl|shr_[su]|store(?:8|16|32)?|sqrt|sub|trunc(?:_[su]/f(?:32|64))?|wrap/i64|xor))\\b")
-
-    // Offset/align
-    let OFFSET_ALIGN = Mode()
-    OFFSET_ALIGN.begin = .regex("(offset|align)(\\s*)(=)")
-    OFFSET_ALIGN.beginScope = .multi([1: "keyword", 3: "operator"])
-
-    // String
-    let STRING = CommonModes.QUOTE_STRING_MODE()
-
+    lang.keywords = .grouped(["$pattern": "[\\w.]+" as Any, "keyword": ["anyfunc", "block", "br", "br_if", "br_table", "call", "call_indirect", "data", "drop", "elem", "else", "end", "export", "func", "global.get", "global.set", "local.get", "local.set", "local.tee", "get_global", "get_local", "global", "if", "import", "local", "loop", "memory", "memory.grow", "memory.size", "module", "mut", "nop", "offset", "param", "result", "return", "select", "set_global", "set_local", "start", "table", "tee_local", "then", "type", "unreachable"] as Any])
     lang.contains = [
-        .mode(LINE_COMMENT),
-        .mode(BLOCK_COMMENT),
-        .mode(OFFSET_ALIGN),
-        .mode(ARGUMENT),
-        .mode(PARENS),
-        .mode(FUNC_REF),
-        .mode(STRING),
-        .mode(TYPE),
-        .mode(MATH_OPERATIONS),
-        .mode(NUMBER)
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("comment")
+            mode.begin = .regex(";;")
+            mode.end = .regex("$")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+                    return mode
+                }()),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("comment")
+            mode.begin = .regex("\\(;")
+            mode.end = .regex(";\\)")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+                    return mode
+                }()),
+                .selfReference,
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .array([.regex("(?:offset|align)"), .regex("\\s*"), .regex("=")])
+            mode.scope = .multi([1: "keyword", 3: "operator"])
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("variable")
+            mode.begin = .regex("\\$[\\w_]+")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("(\\((?!;)|\\))+")
+            mode.scope = .single("punctuation")
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .array([.regex("(?:func|call|call_indirect)"), .regex("\\s+"), .regex("\\$[^\\s)]+")])
+            mode.scope = .multi([1: "keyword", 3: "title.function"])
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("string")
+            mode.begin = .regex("\"")
+            mode.end = .regex("\"")
+            mode.illegal = .regex("\\n")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("\\\\[\\s\\S]")
+                    mode.relevance = 0
+                    return mode
+                }()),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("(i32|i64|f32|f64)(?!\\.)")
+            mode.scope = .single("type")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("keyword")
+            mode.match = .regex("\\b(f32|f64|i32|i64)(?:\\.(?:abs|add|and|ceil|clz|const|convert_[su]\\/i(?:32|64)|copysign|ctz|demote\\/f64|div(?:_[su])?|eqz?|extend_[su]\\/i32|floor|ge(?:_[su])?|gt(?:_[su])?|le(?:_[su])?|load(?:(?:8|16|32)_[su])?|lt(?:_[su])?|max|min|mul|nearest|neg?|or|popcnt|promote\\/f32|reinterpret\\/[fi](?:32|64)|rem_[su]|rot[lr]|shl|shr_[su]|store(?:8|16|32)?|sqrt|sub|trunc(?:_[su]\\/f(?:32|64))?|wrap\\/i64|xor))\\b")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("number")
+            mode.relevance = 0
+            mode.match = .regex("[+-]?\\b(?:\\d(?:_?\\d)*(?:\\.\\d(?:_?\\d)*)?(?:[eE][+-]?\\d(?:_?\\d)*)?|0x[\\da-fA-F](?:_?[\\da-fA-F])*(?:\\.[\\da-fA-F](?:_?[\\da-fA-D])*)?(?:[pP][+-]?\\d(?:_?\\d)*)?)\\b|\\binf\\b|\\bnan(?::0x[\\da-fA-F](?:_?[\\da-fA-D])*)?\\b")
+            return mode
+        }()),
     ]
 
     return lang
 }
 
-/// Register WebAssembly language
+/// Register wasm language
 public extension HighlightJS {
     func registerWasm() {
         registerLanguage("wasm", definition: wasmLanguage)

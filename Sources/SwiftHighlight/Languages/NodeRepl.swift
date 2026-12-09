@@ -28,6 +28,14 @@ public func node_replLanguage(_ hljs: HighlightJS) -> Language {
                 {
                     let mode = Mode()
                     mode.end = .regex(" |$")
+                    mode.starts = {
+                        {
+                            let mode = Mode()
+                            mode.end = .regex("$")
+                            mode.subLanguage = .single("javascript")
+                            return mode
+                        }()
+                    }()
                     return mode
                 }()
             }()

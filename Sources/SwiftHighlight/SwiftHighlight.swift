@@ -60,4 +60,4 @@ public func hasLanguage(_ name: String) -> Bool {
 public let version = "1.0.0"
 
 /// The highlight.js version this is based on
-public let hljsVersion = "11.10.0"
+public let hljsVersion = "11.12.0"

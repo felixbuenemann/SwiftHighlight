@@ -24,6 +24,7 @@ public func dockerfileLanguage(_ hljs: HighlightJS) -> Language {
                 {
                     let mode = Mode()
                     mode.end = .regex("[^\\\\]$")
+                    mode.subLanguage = .single("bash")
                     return mode
                 }()
             }()

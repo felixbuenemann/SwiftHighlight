@@ -78,28 +78,14 @@ public enum RegexHelpers {
 
     /// Count capture groups with the same trick as highlight.js.
     public static func countMatchGroups(_ pattern: String) -> Int {
-        do {
-            let regex = try NSRegularExpression(pattern: pattern + "|", options: [])
-            let range = NSRange(location: 0, length: 0)
-            if let match = regex.firstMatch(in: "", options: [], range: range) {
-                return max(0, match.numberOfRanges - 1)
-            }
-        } catch {
-            return 0
-        }
-        return 0
+        (try? NSRegularExpression(pattern: pattern).numberOfCaptureGroups) ?? 0
     }
 
     // MARK: - Backreference Rewriting
 
-    private static let backrefRegex: NSRegularExpression = {
-        // Mirrors highlight.js BACKREF_RE
-        // [character class] | ( or (? | \\1+ | escaped char
-        let pattern = "\\[(?:[^\\\\\\]]|\\\\.)*\\]|\\(\\??|\\\\([1-9][0-9]*)|\\\\."
-        // Never fatal in practice; keep deterministic fallback.
-        return (try? NSRegularExpression(pattern: pattern, options: []))
-            ?? (try! NSRegularExpression(pattern: "\\\\.", options: []))
-    }()
+    private static let backrefRegex = try! NSRegularExpression(
+        pattern: #"\[(?:[^\\\]]|\\.)*\]|\(\?<(?![=!])[^>]+>|\(\?'[^']+'|\(\??|\\([1-9][0-9]*)|\\."#
+    )
 
     /// Rewrites backreferences when combining regexes (highlight.js `_rewriteBackreferences`).
     public static func rewriteBackreferences(_ patterns: [String], joinWith: String = "|") -> String {
@@ -132,13 +118,13 @@ public enum RegexHelpers {
                 if token.first == "\\", backrefGroup.location != NSNotFound {
                     let backrefValue = ns.substring(with: backrefGroup)
                     if let original = Int(backrefValue) {
-                        out += "\\\\" + String(original + offset)
+                        out += "\\" + String(original + offset)
                         continue
                     }
                 }
 
                 out += token
-                if token == "(" {
+                if token == "(" || token.hasPrefix("(?<") || token.hasPrefix("(?'") {
                     numCaptures += 1
                 }
             }
@@ -177,10 +163,10 @@ public enum RegexHelpers {
 
     public static func exec(_ regex: NSRegularExpression, _ string: String, from position: Int = 0) -> MatchData? {
         let nsString = string as NSString
-        guard position <= nsString.length else { return nil }
+        guard position >= 0, position <= nsString.length else { return nil }
         let range = NSRange(location: position, length: nsString.length - position)
 
-        guard let match = regex.firstMatch(in: string, options: [], range: range) else {
+        guard let match = regex.firstMatch(in: string, options: [.withTransparentBounds, .withoutAnchoringBounds], range: range) else {
             return nil
         }
 
@@ -300,6 +286,7 @@ public final class ResumableMultiRegex {
     private var rules: [(pattern: String, metadata: RuleMetadata)] = []
     private var multiRegexCache: [Int: MultiRegex] = [:]
     private var beginRuleCount = 0
+    private let lock = NSLock()
 
     private let caseInsensitive: Bool
     private let unicodeRegex: Bool
@@ -368,6 +355,8 @@ public final class ResumableMultiRegex {
     }
 
     public func exec(_ string: String, from position: Int = 0, state: inout ScanState) throws -> MatchResult? {
+        lock.lock()
+        defer { lock.unlock() }
         state.lastIndex = position
 
         guard let matcher = try getMatcher(from: state.regexIndex) else {

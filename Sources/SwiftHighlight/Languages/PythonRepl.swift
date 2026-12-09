@@ -29,6 +29,14 @@ public func python_replLanguage(_ hljs: HighlightJS) -> Language {
                 {
                     let mode = Mode()
                     mode.end = .regex(" |$")
+                    mode.starts = {
+                        {
+                            let mode = Mode()
+                            mode.end = .regex("$")
+                            mode.subLanguage = .single("python")
+                            return mode
+                        }()
+                    }()
                     return mode
                 }()
             }()

@@ -10,6 +10,7 @@ public func ocamlLanguage(_ hljs: HighlightJS) -> Language {
 
     lang.aliases = ["ml"]
     lang.keywords = .grouped([
+        "$pattern": "[a-z_]\\w*!?" as Any,
         "keyword": "and as assert asr begin class constraint do done downto else end exception external for fun function functor if in include inherit! inherit initializer land lazy let lor lsl lsr lxor match method!|10 method mod module mutable new object of open! open or private rec sig struct then to try type val! val virtual when while with parser value" as Any,
         "built_in": "array bool bytes char exn|5 float int int32 int64 list lazy_t|5 nativeint|5 string unit in_channel out_channel ref" as Any,
         "literal": "true false" as Any,

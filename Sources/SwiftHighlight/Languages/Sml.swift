@@ -10,6 +10,7 @@ public func smlLanguage(_ hljs: HighlightJS) -> Language {
 
     lang.aliases = ["ml"]
     lang.keywords = .grouped([
+        "$pattern": "[a-z_]\\w*!?" as Any,
         "keyword": "abstype and andalso as case datatype do else end eqtype exception fn fun functor handle if in include infix infixr let local nonfix of op open orelse raise rec sharing sig signature struct structure then type val with withtype where while" as Any,
         "built_in": "array bool char exn int list option order real ref string substring vector unit word" as Any,
         "literal": "true false NONE SOME LESS EQUAL GREATER nil" as Any,

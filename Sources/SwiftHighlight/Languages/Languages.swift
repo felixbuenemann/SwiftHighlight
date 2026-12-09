@@ -67,6 +67,7 @@ public enum Languages {
         hljs.registerLanguage("fix", definition: fixLanguage)
         hljs.registerLanguage("flix", definition: flixLanguage)
         hljs.registerLanguage("fortran", definition: fortranLanguage)
+        hljs.registerLanguage("freedesktop", definition: freedesktopLanguage)
         hljs.registerLanguage("fsharp", definition: fsharpLanguage)
         hljs.registerLanguage("gams", definition: gamsLanguage)
         hljs.registerLanguage("gauss", definition: gaussLanguage)
@@ -129,6 +130,7 @@ public enum Languages {
         hljs.registerLanguage("nsis", definition: nsisLanguage)
         hljs.registerLanguage("objectivec", definition: objectivecLanguage)
         hljs.registerLanguage("ocaml", definition: ocamlLanguage)
+        hljs.registerLanguage("odin", definition: odinLanguage)
         hljs.registerLanguage("openscad", definition: openscadLanguage)
         hljs.registerLanguage("oxygene", definition: oxygeneLanguage)
         hljs.registerLanguage("parser3", definition: parser3Language)
@@ -202,7 +204,7 @@ public enum Languages {
     }
 
     /// Get the count of available languages
-    public static var count: Int { 192 }
+    public static var count: Int { all.count }
 
     /// List of all available language names
     public static var all: [String] {
@@ -215,7 +217,7 @@ public enum Languages {
             "csharp", "csp", "css", "d", "dart", "delphi", "diff", "django", "dns",
             "dockerfile", "dos", "dsconfig", "dts", "dust", "ebnf", "elixir",
             "elm", "erb", "erlang", "erlang-repl", "excel", "fix", "flix",
-            "fortran", "fsharp", "gams", "gauss", "gcode", "gherkin", "glsl", "gml", "go",
+            "fortran", "freedesktop", "fsharp", "gams", "gauss", "gcode", "gherkin", "glsl", "gml", "go",
             "golo", "gradle", "graphql", "groovy", "handlebars", "haml", "haskell",
             "haxe", "hsp", "http", "hy", "inform7", "ini", "irpf90", "isbl", "java",
             "javascript", "jboss-cli", "json", "julia", "julia-repl", "kotlin", "lasso",
@@ -223,7 +225,7 @@ public enum Languages {
             "llvm", "lsl", "lua", "makefile", "markdown", "mathematica", "matlab", "maxima",
             "mel", "mercury", "mipsasm", "mizar", "mojolicious", "monkey", "moonscript",
             "n1ql", "nestedtext", "nginx", "nim", "nix", "node-repl", "nsis", "objectivec",
-            "ocaml", "openscad", "oxygene", "parser3", "perl", "pf", "pgsql",
+            "ocaml", "odin", "openscad", "oxygene", "parser3", "perl", "pf", "pgsql",
             "php", "php-template", "plaintext", "pony", "powershell", "processing", "profile",
             "prolog", "properties", "protobuf", "puppet", "purebasic", "python",
             "python-repl", "q", "qml", "r", "reasonml", "rib", "roboconf",

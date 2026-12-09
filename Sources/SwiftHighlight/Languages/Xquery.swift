@@ -6,20 +6,17 @@ import Foundation
 /// xquery language definition
 public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "XQuery"
 
+    lang.name = "XQuery"
     lang.aliases = ["xpath", "xq", "xqm"]
-    lang.keywords = .grouped([
-        "keyword": ["module", "schema", "namespace", "boundary-space", "preserve", "no-preserve", "strip", "default", "collation", "base-uri", "ordering", "context", "decimal-format", "decimal-separator", "copy-namespaces", "empty-sequence", "except", "exponent-separator", "external", "grouping-separator", "inherit", "no-inherit", "lax", "minus-sign", "per-mille", "percent", "schema-attribute", "schema-element", "strict", "unordered", "zero-digit", "declare", "import", "option", "function", "validate", "variable", "for", "at", "in", "let", "where", "order", "group", "by", "return", "if", "then", "else", "tumbling", "sliding", "window", "start", "when", "only", "end", "previous", "next", "stable", "ascending", "descending", "allowing", "empty", "greatest", "least", "some", "every", "satisfies", "switch", "case", "typeswitch", "try", "catch", "and", "or", "to", "union", "intersect", "instance", "of", "treat", "as", "castable", "cast", "map", "array", "delete", "insert", "into", "replace", "value", "rename", "copy", "modify", "update"] as Any,
-        "type": ["item", "document-node", "node", "attribute", "document", "element", "comment", "namespace", "namespace-node", "processing-instruction", "text", "construction", "xs:anyAtomicType", "xs:untypedAtomic", "xs:duration", "xs:time", "xs:decimal", "xs:float", "xs:double", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gMonth", "xs:gDay", "xs:boolean", "xs:base64Binary", "xs:hexBinary", "xs:anyURI", "xs:QName", "xs:NOTATION", "xs:dateTime", "xs:dateTimeStamp", "xs:date", "xs:string", "xs:normalizedString", "xs:token", "xs:language", "xs:NMTOKEN", "xs:Name", "xs:NCName", "xs:ID", "xs:IDREF", "xs:ENTITY", "xs:integer", "xs:nonPositiveInteger", "xs:negativeInteger", "xs:long", "xs:int", "xs:short", "xs:byte", "xs:nonNegativeInteger", "xs:unisignedLong", "xs:unsignedInt", "xs:unsignedShort", "xs:unsignedByte", "xs:positiveInteger", "xs:yearMonthDuration", "xs:dayTimeDuration"] as Any,
-        "literal": ["eq", "ne", "lt", "le", "gt", "ge", "is", "self::", "child::", "descendant::", "descendant-or-self::", "attribute::", "following::", "following-sibling::", "parent::", "ancestor::", "ancestor-or-self::", "preceding::", "preceding-sibling::", "NaN"] as Any,
-    ])
+    lang.caseInsensitive = false
     lang.illegal = .regex("(proc)|(abstract)|(extends)|(until)|(#)")
+    lang.keywords = .grouped(["$pattern": "[a-zA-Z$][a-zA-Z0-9_:-]*" as Any, "keyword": ["module", "schema", "boundary-space", "preserve", "no-preserve", "strip", "default", "collation", "base-uri", "ordering", "context", "decimal-format", "decimal-separator", "copy-namespaces", "empty-sequence", "except", "exponent-separator", "external", "grouping-separator", "inherit", "no-inherit", "lax", "minus-sign", "per-mille", "percent", "schema-attribute", "schema-element", "strict", "unordered", "zero-digit", "declare", "import", "option", "function", "validate", "variable", "for", "at", "in", "let", "where", "order", "group", "by", "return", "if", "then", "else", "tumbling", "sliding", "window", "start", "when", "only", "end", "previous", "next", "stable", "ascending", "descending", "allowing", "empty", "greatest", "least", "some", "every", "satisfies", "switch", "case", "typeswitch", "try", "catch", "and", "or", "to", "union", "intersect", "instance", "of", "treat", "as", "castable", "cast", "map", "array", "delete", "insert", "into", "replace", "value", "rename", "copy", "modify", "update"] as Any, "type": ["item", "document-node", "node", "attribute", "document", "element", "comment", "namespace", "namespace-node", "processing-instruction", "text", "construction", "xs:anyAtomicType", "xs:untypedAtomic", "xs:duration", "xs:time", "xs:decimal", "xs:float", "xs:double", "xs:gYearMonth", "xs:gYear", "xs:gMonthDay", "xs:gMonth", "xs:gDay", "xs:boolean", "xs:base64Binary", "xs:hexBinary", "xs:anyURI", "xs:QName", "xs:NOTATION", "xs:dateTime", "xs:dateTimeStamp", "xs:date", "xs:string", "xs:normalizedString", "xs:token", "xs:language", "xs:NMTOKEN", "xs:Name", "xs:NCName", "xs:ID", "xs:IDREF", "xs:ENTITY", "xs:integer", "xs:nonPositiveInteger", "xs:negativeInteger", "xs:long", "xs:int", "xs:short", "xs:byte", "xs:nonNegativeInteger", "xs:unisignedLong", "xs:unsignedInt", "xs:unsignedShort", "xs:unsignedByte", "xs:positiveInteger", "xs:yearMonthDuration", "xs:dayTimeDuration"] as Any, "literal": ["eq", "ne", "lt", "le", "gt", "ge", "is", "self::", "child::", "descendant::", "descendant-or-self::", "attribute::", "following::", "following-sibling::", "parent::", "ancestor::", "ancestor-or-self::", "preceding::", "preceding-sibling::", "NaN"] as Any])
     lang.contains = [
         .mode({
             let mode = Mode()
-            mode.begin = .regex("[$][\\w\\-:]+")
             mode.scope = .single("variable")
+            mode.begin = .regex("[$][\\w\\-:]+")
             return mode
         }()),
         .mode({
@@ -48,12 +45,14 @@ public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
                     let mode = Mode()
                     mode.begin = .regex("\\bop:")
                     mode.end = .regex("\\(")
+                    mode.excludeEnd = true
                     return mode
                 }(),
                 {
                     let mode = Mode()
                     mode.begin = .regex("\\bfn:")
                     mode.end = .regex("\\(")
+                    mode.excludeEnd = true
                     return mode
                 }(),
                 {
@@ -65,6 +64,7 @@ public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
                     let mode = Mode()
                     mode.begin = .regex("\\blocal:")
                     mode.end = .regex("\\(")
+                    mode.excludeEnd = true
                     return mode
                 }(),
                 {
@@ -77,6 +77,7 @@ public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
                     let mode = Mode()
                     mode.begin = .regex("\\b(?:util|db|functx|app|xdmp|xmldb):")
                     mode.end = .regex("\\(")
+                    mode.excludeEnd = true
                     return mode
                 }(),
             ]
@@ -119,22 +120,22 @@ public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("(\\b0[0-7_]+)|(\\b0x[0-9a-fA-F_]+)|(\\b[1-9][0-9_]*(\\.[0-9_]+)?)|[0_]\\b")
             mode.scope = .single("number")
+            mode.begin = .regex("(\\b0[0-7_]+)|(\\b0x[0-9a-fA-F_]+)|(\\b[1-9][0-9_]*(\\.[0-9_]+)?)|[0_]\\b")
             mode.relevance = 0
             return mode
         }()),
         .mode({
             let mode = Mode()
+            mode.scope = .single("comment")
             mode.begin = .regex("\\(:")
             mode.end = .regex(":\\)")
-            mode.scope = .single("comment")
             mode.relevance = 10
             mode.contains = [
                 .mode({
                     let mode = Mode()
-                    mode.begin = .regex("@\\w+")
                     mode.scope = .single("doctag")
+                    mode.begin = .regex("@\\w+")
                     return mode
                 }()),
             ]
@@ -142,21 +143,21 @@ public func xqueryLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("%[\\w\\-:]+")
             mode.scope = .single("meta")
+            mode.begin = .regex("%[\\w\\-:]+")
             return mode
         }()),
         .mode({
             let mode = Mode()
+            mode.scope = .single("title")
             mode.begin = .regex("\\bxquery version \"[13]\\.[01]\"\\s?(?:encoding \".+\")?")
             mode.end = .regex(";")
-            mode.scope = .single("title")
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.end = .regex("\\{")
             mode.beginKeywords = "element attribute comment document processing-instruction"
+            mode.end = .regex("\\{")
             mode.excludeEnd = true
             return mode
         }()),

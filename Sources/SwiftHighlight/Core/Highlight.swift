@@ -163,6 +163,9 @@ public final class HighlightJS {
         let (resolvedName, compiledLanguage): (String, CompiledLanguage?) = {
             lock.lock()
             defer { lock.unlock() }
+            if languages[requestedName] == nil, aliases[requestedName] == nil, !allAliasesResolved {
+                resolveAllAliases_locked()
+            }
             let resolved = aliases[requestedName] ?? requestedName
             return (resolved, getLanguageDirect_locked(resolved))
         }()
@@ -202,6 +205,14 @@ public final class HighlightJS {
         _ code: String,
         languageSubset: [String]? = nil
     ) -> AutoHighlightResult {
+        highlightAuto(code, languageSubset: languageSubset, depth: 0)
+    }
+
+    private func highlightAuto(
+        _ code: String,
+        languageSubset: [String]?,
+        depth: Int
+    ) -> AutoHighlightResult {
         // Gather all candidate languages under the lock, then highlight outside it.
         let candidates: [(name: String, language: CompiledLanguage)] = {
             lock.lock()
@@ -227,7 +238,8 @@ public final class HighlightJS {
                     code: code,
                     language: language,
                     ignoreIllegals: false,
-                    continuation: nil
+                    continuation: nil,
+                    depth: depth
                 )
                 results.append(result)
             } catch {
@@ -295,7 +307,8 @@ public final class HighlightJS {
         code: String,
         language: CompiledLanguage,
         ignoreIllegals: Bool,
-        continuation: CompiledMode?
+        continuation: [HighlightModeFrame]?,
+        depth: Int = 0
     ) throws -> (HighlightResult, HighlightInternalState) {
         let emitter = TokenTreeEmitter(
             classPrefix: options.classPrefix,
@@ -305,9 +318,9 @@ public final class HighlightJS {
         var keywordHits: [String: Int] = [:]
         var relevance: Double = 0
         var modeBuffer = ""
-        var top: CompiledMode = continuation ?? language
-        var modeStack: [CompiledMode] = [top]
-        var continuations: [String: CompiledMode] = [:]
+        var modeStack = continuation ?? [HighlightModeFrame(mode: language, response: Response(mode: language))]
+        var top = modeStack.last?.mode ?? language
+        var continuations: [String: [HighlightModeFrame]] = [:]
 
         var index = 0
         var iterations = 0
@@ -412,6 +425,28 @@ public final class HighlightJS {
         func processSubLanguage() throws {
             guard !modeBuffer.isEmpty else { return }
 
+            // Custom grammars may recursively embed themselves through auto-detection.
+            guard depth < 32 else {
+                emitter.addText(modeBuffer)
+                modeBuffer = ""
+                return
+            }
+
+            func emitAutoDetected(subset: [String]?) {
+                let result = highlightAuto(modeBuffer, languageSubset: subset, depth: depth + 1)
+                if top.relevance > 0 {
+                    relevance += result.relevance
+                }
+                if let name = result.language, let tree = result.tokenTree {
+                    let subNode = TokenNode()
+                    subNode.language = name
+                    subNode.children = tree.children
+                    emitter.addSubLanguageNode(subNode)
+                } else {
+                    emitter.addText(modeBuffer)
+                }
+            }
+
             switch top.subLanguage {
             case .single(let rawName):
                 let name = normalizeLanguageName(rawName)
@@ -426,51 +461,19 @@ public final class HighlightJS {
                     code: modeBuffer,
                     language: subLanguage,
                     ignoreIllegals: true,
-                    continuation: continuations[name]
+                    continuation: continuations[name],
+                    depth: depth + 1
                 )
-                continuations[name] = subState.top
-
+                continuations[name] = subState.stack
                 if top.relevance > 0 {
                     relevance += result.relevance
                 }
-                if let subEmitter = subState.emitter {
-                    emitter.addSubLanguage(subEmitter, language: result.language ?? name)
-                } else {
-                    emitter.addText(modeBuffer)
-                }
+                emitter.addSubLanguage(subState.emitter, language: result.language ?? name)
 
             case .multiple(let names):
-                let subset = names.isEmpty ? nil : names.map { normalizeLanguageName($0) }
-                let result = highlightAuto(modeBuffer, languageSubset: subset)
-
-                if top.relevance > 0 {
-                    relevance += result.relevance
-                }
-                if let subTree = result.result.tokenTree {
-                    let subNode = TokenNode()
-                    subNode.language = result.language ?? ""
-                    subNode.children = subTree.children
-                    emitter.addSubLanguageNode(subNode)
-                } else {
-                    emitter.addText(modeBuffer)
-                }
-
+                emitAutoDetected(subset: names.isEmpty ? nil : names)
             case .auto:
-                let result = highlightAuto(modeBuffer, languageSubset: nil)
-
-                if top.relevance > 0 {
-                    relevance += result.relevance
-                }
-                if let lang = result.language,
-                   let subTree = result.result.tokenTree {
-                    let subNode = TokenNode()
-                    subNode.language = lang
-                    subNode.children = subTree.children
-                    emitter.addSubLanguageNode(subNode)
-                } else {
-                    emitter.addText(modeBuffer)
-                }
-
+                emitAutoDetected(subset: nil)
             case .none:
                 emitter.addText(modeBuffer)
             }
@@ -486,7 +489,7 @@ public final class HighlightJS {
             }
         }
 
-        func startNewMode(_ mode: CompiledMode, _ match: MatchData) {
+        func startNewMode(_ mode: CompiledMode, _ match: MatchData, response: Response? = nil) {
             if let scope = mode.scope {
                 emitter.startScope(aliasScope(scope))
             }
@@ -506,27 +509,20 @@ public final class HighlightJS {
                 }
             }
 
-            modeStack.append(mode)
+            modeStack.append(HighlightModeFrame(mode: mode, response: response ?? Response(mode: mode)))
             top = mode
         }
 
-        func endOfMode(_ modeIndex: Int, _ match: MatchData, _ matchPlusRemainder: String) -> Int? {
-            guard modeIndex >= 0 else { return nil }
-            let mode = modeStack[modeIndex]
-
-            var matched = RegexHelpers.startsWith(mode.endRe, matchPlusRemainder)
-            if matched {
-                if let onEnd = mode.onEnd {
-                    let response = Response(mode: mode)
-                    onEnd(match, response)
-                    if response.isMatchIgnored {
-                        matched = false
-                    }
-                }
-
-                if matched {
+        func endOfMode(_ modeIndex: Int, at index: Int) -> Int? {
+            let frame = modeStack[modeIndex]
+            let mode = frame.mode
+            if let regex = mode.endRe,
+               let match = RegexHelpers.exec(regex, code, from: index), match.index == index {
+                frame.response.isMatchIgnored = false
+                mode.onEnd?(match, frame.response)
+                if !frame.response.isMatchIgnored {
                     var target = modeIndex
-                    while modeStack[target].endsParent && target > 0 {
+                    while target > 0 && modeStack[target].mode.endsParent {
                         target -= 1
                     }
                     return target
@@ -534,9 +530,8 @@ public final class HighlightJS {
             }
 
             if mode.endsWithParent, modeIndex > 0 {
-                return endOfMode(modeIndex - 1, match, matchPlusRemainder)
+                return endOfMode(modeIndex - 1, at: index)
             }
-
             return nil
         }
 
@@ -579,20 +574,18 @@ public final class HighlightJS {
                 }
             }
 
-            startNewMode(newMode, match.matchData)
+            startNewMode(newMode, match.matchData, response: response)
             return newMode.returnBegin ? 0 : (lexeme as NSString).length
         }
 
         func doEndMatch(_ match: ParseMatch) throws -> Int {
             let lexeme = match.matchData.fullMatch
-            let remainder = nsCode.substring(from: match.index)
-
-            guard let endModeIndex = endOfMode(modeStack.count - 1, match.matchData, remainder) else {
+            guard let endModeIndex = endOfMode(modeStack.count - 1, at: match.index) else {
                 return noMatch
             }
 
             let origin = top
-            let endMode = modeStack[endModeIndex]
+            let endMode = modeStack[endModeIndex].mode
 
             if let endScope = origin.endScope {
                 switch endScope {
@@ -616,7 +609,7 @@ public final class HighlightJS {
             }
 
             while modeStack.count > endModeIndex {
-                let closing = modeStack.removeLast()
+                let closing = modeStack.removeLast().mode
                 if closing.scope != nil {
                     emitter.endScope()
                 }
@@ -624,7 +617,7 @@ public final class HighlightJS {
                     relevance += closing.relevance
                 }
             }
-            top = modeStack.last ?? language
+            top = modeStack.last?.mode ?? language
 
             if let starts = endMode.starts {
                 startNewMode(starts, match.matchData)
@@ -634,18 +627,10 @@ public final class HighlightJS {
         }
 
         func processContinuations() {
-            var scopes: [String] = []
-            var current: CompiledMode? = top
-
-            while let node = current, node !== language {
-                if let scope = node.scope {
-                    scopes.insert(aliasScope(scope), at: 0)
+            for frame in modeStack.dropFirst() {
+                if let scope = frame.mode.scope {
+                    emitter.startScope(aliasScope(scope))
                 }
-                current = node.parent
-            }
-
-            for scope in scopes {
-                emitter.startScope(scope)
             }
         }
 
@@ -749,7 +734,7 @@ public final class HighlightJS {
             code: code,
             tokenTree: emitter.rootNode
         )
-        let internalState = HighlightInternalState(top: top, emitter: emitter)
+        let internalState = HighlightInternalState(stack: modeStack, emitter: emitter)
         return (result, internalState)
     }
 }

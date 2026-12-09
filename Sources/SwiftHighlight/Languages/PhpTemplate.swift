@@ -6,8 +6,9 @@ import Foundation
 /// php-template language definition
 public func php_templateLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "PHP template"
 
+    lang.name = "PHP template"
+    lang.subLanguage = .single("xml")
     lang.contains = [
         .mode({
             let mode = Mode()
@@ -19,6 +20,13 @@ public func php_templateLanguage(_ hljs: HighlightJS) -> Language {
                     let mode = Mode()
                     mode.begin = .regex("/\\*")
                     mode.end = .regex("\\*/")
+                    mode.skip = true
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("\\/\\/|#(?!\\[)")
+                    mode.end = .regex("$|(?=\\?>)")
                     mode.skip = true
                     return mode
                 }()),
@@ -36,8 +44,22 @@ public func php_templateLanguage(_ hljs: HighlightJS) -> Language {
                     mode.skip = true
                     return mode
                 }()),
-                .mode(CommonModes.APOS_STRING_MODE()),
-                .mode(CommonModes.QUOTE_STRING_MODE()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("'")
+                    mode.end = .regex("'")
+                    mode.scope = .single("")
+                    mode.skip = true
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("\"")
+                    mode.end = .regex("\"")
+                    mode.scope = .single("")
+                    mode.skip = true
+                    return mode
+                }()),
             ]
             return mode
         }()),

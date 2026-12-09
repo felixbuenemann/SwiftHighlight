@@ -6,128 +6,81 @@ import Foundation
 /// dts language definition
 public func dtsLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "Device Tree"
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+    let mode4 = Mode()
+    let mode5 = Mode()
+    let mode6 = Mode()
+    let mode7 = Mode()
+    let mode8 = Mode()
+    let mode9 = Mode()
 
+    lang.name = "Device Tree"
     lang.contains = [
         .mode({
             let mode = Mode()
-            mode.begin = .regex("^\\/(?=\\s*\\{)")
             mode.scope = .single("title.class")
+            mode.begin = .regex("^\\/(?=\\s*\\{)")
             mode.relevance = 10
             return mode
         }()),
+        .mode(mode1),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("&[a-z\\d_]*\\b")
-            mode.scope = .single("variable")
-            return mode
-        }()),
-        .mode({
-            let mode = Mode()
-            mode.begin = .regex("/[a-z][a-z\\d-]*/")
             mode.scope = .single("keyword")
+            mode.begin = .regex("/[a-z][a-z\\d-]*/")
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("^\\s*[a-zA-Z_][a-zA-Z\\d_]*:")
             mode.scope = .single("symbol")
+            mode.begin = .regex("^\\s*[a-zA-Z_][a-zA-Z\\d_]*:")
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("[a-zA-Z_][a-zA-Z\\d_@-]*(?=\\s\\{)")
             mode.scope = .single("title.class")
+            mode.begin = .regex("[a-zA-Z_][a-zA-Z\\d_@-]*(?=\\s\\{)")
             mode.relevance = 0.2
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .array([.regex("[a-z][a-z-,]+"), .regex("\\s*"), .regex("=")])
+            mode.relevance = 0
+            mode.match = .array([.regex("[a-z][a-z-,]+"), .regex("\\s*"), .regex("=")])
             mode.scope = .multi([1: "attr", 3: "operator"])
-            mode.relevance = 0
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("[a-z][a-z-,]+(?=;)")
+            mode.match = .regex("[a-z][a-z-,]+(?=;)")
+            mode.relevance = 0
             mode.scope = .single("attr")
-            mode.relevance = 0
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("<")
-            mode.end = .regex(">")
             mode.scope = .single("params")
             mode.relevance = 0
+            mode.begin = .regex("<")
+            mode.end = .regex(">")
             mode.contains = [
-                .mode({
-                    let mode = Mode()
-                    mode.scope = .single("number")
-                    mode.relevance = 0
-                    mode.variants = [
-                        {
-                            let mode = Mode()
-                            mode.begin = .regex("\\b(\\d+(\\.\\d*)?|\\.\\d+)(u|U|l|L|ul|UL|f|F)")
-                            return mode
-                        }(),
-                        {
-                            let mode = Mode()
-                            mode.begin = .regex("(-?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)")
-                            return mode
-                        }(),
-                    ]
-                    return mode
-                }()),
-                /* circular ref: __ref_0 */ .mode(Mode()),
+                .mode(mode2),
+                .mode(mode1),
             ]
             return mode
         }()),
-        .mode(CommonModes.C_LINE_COMMENT_MODE()),
-        .mode(CommonModes.C_BLOCK_COMMENT_MODE()),
-        /* circular ref: __ref_1 */ .mode(Mode()),
+        .mode(mode3),
+        .mode(mode4),
+        .mode(mode2),
+        .mode(mode5),
         .mode({
             let mode = Mode()
-            mode.scope = .single("string")
-            mode.variants = [
-                {
-                    let mode = Mode()
-                    mode.begin = .regex("((u8?|U)|L)?\"")
-                    mode.end = .regex("\"")
-                    mode.scope = .single("string")
-                    mode.contains = [
-                        .mode(CommonModes.BACKSLASH_ESCAPE()),
-                    ]
-                    return mode
-                }(),
-                {
-                    let mode = Mode()
-                    mode.begin = .regex("(u8?|U)?R\"")
-                    mode.end = .regex("\"")
-                    mode.contains = [
-                        .mode(CommonModes.BACKSLASH_ESCAPE()),
-                    ]
-                    return mode
-                }(),
-                {
-                    let mode = Mode()
-                    mode.begin = .regex("'\\\\?.")
-                    mode.end = .regex("'")
-                    return mode
-                }(),
-            ]
-            return mode
-        }()),
-        .mode({
-            let mode = Mode()
+            mode.scope = .single("meta")
             mode.begin = .regex("#")
             mode.end = .regex("$")
-            mode.scope = .single("meta")
-            mode.keywords = .grouped([
-                "keyword": "if else elif endif define undef ifdef ifndef" as Any,
-            ])
-
+            mode.keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": "if else elif endif define undef ifdef ifndef" as Any])
             mode.contains = [
                 .mode({
                     let mode = Mode()
@@ -137,62 +90,137 @@ public func dtsLanguage(_ hljs: HighlightJS) -> Language {
                 }()),
                 .mode({
                     let mode = Mode()
-                    mode.end = .regex("$")
-                    mode.keywords = .grouped([
-                        "keyword": "include" as Any,
-                    ])
-
                     mode.beginKeywords = "include"
+                    mode.end = .regex("$")
+                    mode.keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": "include" as Any])
                     mode.contains = [
                         .mode({
                             let mode = Mode()
                             mode.scope = .single("string")
                             mode.variants = [
-                                {
-                                    let mode = Mode()
-                                    return mode
-                                }(),
-                                {
-                                    let mode = Mode()
-                                    return mode
-                                }(),
-                                {
-                                    let mode = Mode()
-                                    return mode
-                                }(),
+                                mode6,
+                                mode8,
+                                mode9,
                             ]
                             return mode
                         }()),
                         .mode({
                             let mode = Mode()
+                            mode.scope = .single("string")
                             mode.begin = .regex("<")
                             mode.end = .regex(">")
-                            mode.scope = .single("string")
                             mode.illegal = .regex("\\n")
                             return mode
                         }()),
                     ]
                     return mode
                 }()),
-                /* circular ref: __ref_5 */ .mode(Mode()),
-                /* circular ref: __ref_6 */ .mode(Mode()),
-                /* circular ref: __ref_7 */ .mode(Mode()),
+                .mode(mode5),
+                .mode(mode3),
+                .mode(mode4),
             ]
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("\\};|[;{}]")
             mode.scope = .single("punctuation")
             mode.relevance = 0
+            mode.match = .regex("\\};|[;{}]")
             return mode
         }()),
         .mode({
             let mode = Mode()
             mode.begin = .regex("[a-zA-Z]\\w*::")
+            mode.keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": "" as Any])
             return mode
         }()),
     ]
+
+    mode1.scope = .single("variable")
+    mode1.begin = .regex("&[a-z\\d_]*\\b")
+
+    mode2.scope = .single("number")
+    mode2.variants = [
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\b(\\d+(\\.\\d*)?|\\.\\d+)(u|U|l|L|ul|UL|f|F)")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("(-?)(\\b0[xX][a-fA-F0-9]+|(\\b\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)")
+            return mode
+        }(),
+    ]
+    mode2.relevance = 0
+
+    mode3.scope = .single("comment")
+    mode3.begin = .regex("//")
+    mode3.end = .regex("$")
+    mode3.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+
+    mode4.scope = .single("comment")
+    mode4.begin = .regex("/\\*")
+    mode4.end = .regex("\\*/")
+    mode4.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+
+    mode5.scope = .single("string")
+    mode5.variants = [
+        mode6,
+        mode8,
+        mode9,
+    ]
+
+    mode6.scope = .single("string")
+    mode6.begin = .regex("((u8?|U)|L)?\"")
+    mode6.end = .regex("\"")
+    mode6.illegal = .regex("\\n")
+    mode6.contains = [
+        .mode(mode7),
+    ]
+
+    mode7.begin = .regex("\\\\[\\s\\S]")
+    mode7.relevance = 0
+
+    mode8.begin = .regex("(u8?|U)?R\"")
+    mode8.end = .regex("\"")
+    mode8.contains = [
+        .mode(mode7),
+    ]
+
+    mode9.begin = .regex("'\\\\?.")
+    mode9.end = .regex("'")
+    mode9.illegal = .regex(".")
 
     return lang
 }

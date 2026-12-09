@@ -1,184 +1,199 @@
-// Manually ported from highlight.js
+// Auto-generated from highlight.js
 // Language: bash
 
 import Foundation
 
-/// Bash language definition
+/// bash language definition
 public func bashLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+
     lang.name = "Bash"
-    lang.aliases = ["bash", "sh", "zsh"]
-
-    let BASH_KEYWORDS = [
-        "if", "then", "else", "elif", "fi", "for", "while", "until", "do", "done", "in",
-        "case", "esac", "function", "select", "coproc", "time"
-    ].joined(separator: " ")
-
-    let BASH_LITERALS = "true false"
-
-    let BASH_BUILT_INS = [
-        "break", "cd", "continue", "eval", "exec", "exit", "export", "getopts", "hash",
-        "pwd", "readonly", "return", "shift", "test", "times", "trap", "umask", "unset",
-        "alias", "bind", "builtin", "caller", "command", "declare", "echo", "enable",
-        "help", "let", "local", "logout", "mapfile", "printf", "read", "readarray",
-        "source", "type", "typeset", "ulimit", "unalias", "set", "shopt",
-        // Common Unix commands
-        "awk", "basename", "bc", "cat", "cp", "curl", "cut", "date", "diff", "dirname",
-        "du", "egrep", "env", "expr", "fgrep", "find", "git", "grep", "gzip", "head",
-        "hostname", "id", "kill", "less", "ln", "ls", "make", "man", "mkdir", "mkfifo",
-        "mknod", "more", "mv", "nl", "nohup", "od", "paste", "perl", "pgrep", "pkill",
-        "ps", "python", "python3", "rm", "rmdir", "rsync", "scp", "sed", "seq", "sleep",
-        "sort", "split", "ssh", "stat", "sudo", "tail", "tar", "tee", "top", "touch",
-        "tr", "uname", "uniq", "wc", "wget", "which", "xargs", "zip"
-    ].joined(separator: " ")
-
-    lang.keywords = .grouped([
-        "keyword": BASH_KEYWORDS as Any,
-        "literal": BASH_LITERALS as Any,
-        "built_in": BASH_BUILT_INS as Any
-    ])
-
-    // Shebang
-    let SHEBANG = Mode()
-    SHEBANG.scope = .single("meta")
-    SHEBANG.begin = .regex("^#![^\\n]*")
-    SHEBANG.relevance = 5
-
-    // Comment
-    let COMMENT = Mode()
-    COMMENT.scope = .single("comment")
-    COMMENT.begin = .regex("#")
-    COMMENT.end = .regex("$")
-
-    // Variable
-    let VARIABLE = Mode()
-    VARIABLE.scope = .single("variable")
-    VARIABLE.variants = [
-        {
-            let m = Mode()
-            m.begin = .regex("\\$\\{[^}]+\\}")
-            return m
-        }(),
-        {
-            let m = Mode()
-            m.begin = .regex("\\$\\([^)]+\\)")
-            return m
-        }(),
-        {
-            let m = Mode()
-            m.begin = .regex("\\$[A-Za-z_][A-Za-z0-9_]*")
-            return m
-        }(),
-        {
-            let m = Mode()
-            m.begin = .regex("\\$[0-9#\\?\\$!@*-]")
-            return m
-        }()
-    ]
-
-    // Subshell
-    let SUBSHELL = Mode()
-    SUBSHELL.begin = .regex("\\$\\(")
-    SUBSHELL.end = .regex("\\)")
-    SUBSHELL.contains = [.selfReference]
-
-    // Backtick command substitution
-    let BACKTICK_SUBST = Mode()
-    BACKTICK_SUBST.scope = .single("subst")
-    BACKTICK_SUBST.begin = .regex("`")
-    BACKTICK_SUBST.end = .regex("`")
-    BACKTICK_SUBST.contains = [.mode(VARIABLE)]
-
-    // Double-quoted string
-    let DOUBLE_STRING = Mode()
-    DOUBLE_STRING.scope = .single("string")
-    DOUBLE_STRING.begin = .regex("\"")
-    DOUBLE_STRING.end = .regex("\"")
-    DOUBLE_STRING.contains = [
-        .mode(CommonModes.BACKSLASH_ESCAPE()),
-        .mode(VARIABLE),
-        .mode(BACKTICK_SUBST)
-    ]
-
-    // Single-quoted string (no variable expansion)
-    let SINGLE_STRING = Mode()
-    SINGLE_STRING.scope = .single("string")
-    SINGLE_STRING.begin = .regex("'")
-    SINGLE_STRING.end = .regex("'")
-
-    // ANSI-C quoted string
-    let ANSI_STRING = Mode()
-    ANSI_STRING.scope = .single("string")
-    ANSI_STRING.begin = .regex("\\$'")
-    ANSI_STRING.end = .regex("'")
-    ANSI_STRING.contains = [.mode(CommonModes.BACKSLASH_ESCAPE())]
-
-    // Here-doc
-    let HEREDOC = Mode()
-    HEREDOC.scope = .single("string")
-    HEREDOC.begin = .regex("<<-?\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?")
-    HEREDOC.end = .regex("^[A-Za-z_][A-Za-z0-9_]*$")
-    HEREDOC.contains = [
-        .mode(CommonModes.BACKSLASH_ESCAPE()),
-        .mode(VARIABLE),
-        .mode(BACKTICK_SUBST)
-    ]
-
-    // Number
-    let NUMBER = Mode()
-    NUMBER.scope = .single("number")
-    NUMBER.begin = .regex("\\b[0-9]+(\\.[0-9]+)?\\b")
-    NUMBER.relevance = 0
-
-    // Function title
-    let FUNC_TITLE = Mode()
-    FUNC_TITLE.scope = .single("title.function")
-    FUNC_TITLE.begin = .regex("[A-Za-z_][A-Za-z0-9_]*")
-    FUNC_TITLE.relevance = 0
-
-    // Function definition
-    let FUNCTION = Mode()
-    FUNCTION.beginKeywords = "function"
-    FUNCTION.end = .regex("\\{|$")
-    FUNCTION.excludeEnd = true
-    FUNCTION.contains = [.mode(FUNC_TITLE)]
-
-    // Function without keyword
-    let FUNCTION_ALT = Mode()
-    FUNCTION_ALT.scope = .single("title.function")
-    FUNCTION_ALT.begin = .regex("[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\(\\s*\\))")
-
-    // Redirection
-    let REDIRECT = Mode()
-    REDIRECT.scope = .single("operator")
-    REDIRECT.begin = .regex("[0-9]*[<>](&[0-9]|&-)?|>>|<<|&>|>[|&]")
-
-    // Test brackets
-    let TEST = Mode()
-    TEST.begin = .regex("\\[\\[|\\]\\]|\\[|\\]")
-
-    // Operators
-    let OPERATOR = Mode()
-    OPERATOR.scope = .single("operator")
-    OPERATOR.begin = .regex("&&|\\|\\||;|;;|&")
-
+    lang.aliases = ["sh", "zsh"]
+    lang.keywords = .grouped(["$pattern": "\\b[a-z][a-z0-9._-]+\\b" as Any, "keyword": ["if", "then", "else", "elif", "fi", "time", "for", "while", "until", "in", "do", "done", "case", "esac", "coproc", "function", "select"] as Any, "literal": ["true", "false"] as Any, "built_in": ["break", "cd", "continue", "eval", "exec", "exit", "export", "getopts", "hash", "pwd", "readonly", "return", "shift", "test", "times", "trap", "umask", "unset", "alias", "bind", "builtin", "caller", "command", "declare", "echo", "enable", "help", "let", "local", "logout", "mapfile", "printf", "read", "readarray", "source", "sudo", "type", "typeset", "ulimit", "unalias", "set", "shopt", "autoload", "bg", "bindkey", "bye", "cap", "chdir", "clone", "comparguments", "compcall", "compctl", "compdescribe", "compfiles", "compgroups", "compquote", "comptags", "comptry", "compvalues", "dirs", "disable", "disown", "echotc", "echoti", "emulate", "fc", "fg", "float", "functions", "getcap", "getln", "history", "integer", "jobs", "kill", "limit", "log", "noglob", "popd", "print", "pushd", "pushln", "rehash", "sched", "setcap", "setopt", "stat", "suspend", "ttyctl", "unfunction", "unhash", "unlimit", "unsetopt", "vared", "wait", "whence", "where", "which", "zcompile", "zformat", "zftp", "zle", "zmodload", "zparseopts", "zprof", "zpty", "zregexparse", "zsocket", "zstyle", "ztcp", "chcon", "chgrp", "chown", "chmod", "cp", "dd", "df", "dir", "dircolors", "ln", "ls", "mkdir", "mkfifo", "mknod", "mktemp", "mv", "realpath", "rm", "rmdir", "shred", "sync", "touch", "truncate", "vdir", "b2sum", "base32", "base64", "cat", "cksum", "comm", "csplit", "cut", "expand", "fmt", "fold", "head", "join", "md5sum", "nl", "numfmt", "od", "paste", "ptx", "pr", "sha1sum", "sha224sum", "sha256sum", "sha384sum", "sha512sum", "shuf", "sort", "split", "sum", "tac", "tail", "tr", "tsort", "unexpand", "uniq", "wc", "arch", "basename", "chroot", "date", "dirname", "du", "env", "expr", "factor", "groups", "hostid", "id", "link", "logname", "nice", "nohup", "nproc", "pathchk", "pinky", "printenv", "readlink", "runcon", "seq", "sleep", "stdbuf", "stty", "tee", "timeout", "tty", "uname", "unlink", "uptime", "users", "who", "whoami", "yes"] as Any])
     lang.contains = [
-        .mode(SHEBANG),
-        .mode(COMMENT),
-        .mode(FUNCTION),
-        .mode(FUNCTION_ALT),
-        .mode(HEREDOC),
-        .mode(DOUBLE_STRING),
-        .mode(SINGLE_STRING),
-        .mode(ANSI_STRING),
-        .mode(VARIABLE),
-        .mode(SUBSHELL),
-        .mode(BACKTICK_SUBST),
-        .mode(NUMBER),
-        .mode(REDIRECT),
-        .mode(TEST),
-        .mode(OPERATOR)
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("meta")
+            mode.begin = .regex("^#![ ]*\\/.*\\b(fish|bash|zsh|sh|csh|ksh|tcsh|dash|scsh)\\b.*")
+            mode.end = .regex("$")
+            mode.relevance = 10
+            mode.onBegin = GrammarCallbacks.shebang
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("meta")
+            mode.begin = .regex("^#![ ]*\\/")
+            mode.end = .regex("$")
+            mode.relevance = 0
+            mode.onBegin = GrammarCallbacks.shebang
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("function")
+            mode.begin = .regex("\\w[\\w\\d_]*\\s*\\(\\s*\\)\\s*\\{")
+            mode.returnBegin = true
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("title")
+                    mode.begin = .regex("\\w[\\w\\d_]*")
+                    mode.relevance = 0
+                    return mode
+                }()),
+            ]
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("\\$?\\(\\(")
+            mode.end = .regex("\\)\\)")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("\\d+#[0-9a-f]+")
+                    mode.scope = .single("number")
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("number")
+                    mode.begin = .regex("\\b\\d+(\\.\\d+)?")
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode(mode1),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("comment")
+            mode.begin = .regex("#")
+            mode.end = .regex("$")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+                    return mode
+                }()),
+            ]
+            mode.onBegin = GrammarCallbacks.bashComment
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .array([.regex("\\s"), .regex("-{1,2}[\\w-]+")])
+            mode.scope = .multi([2: "attr"])
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("<<-?\\s*(?=\\w+)")
+            mode.starts = {
+                let mode = Mode()
+                mode.contains = [
+                    .mode({
+                        let mode = Mode()
+                        mode.begin = .regex("(\\w+)")
+                        mode.end = .regex("(\\w+)")
+                        mode.scope = .single("string")
+                        mode.onBegin = GrammarCallbacks.captureDelimiter
+                        mode.onEnd = GrammarCallbacks.matchDelimiter
+                        return mode
+                    }()),
+                ]
+                return mode
+            }()
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("(\\/[a-z._-]+)+")
+            return mode
+        }()),
+        .mode(mode2),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("\\\\\"")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("string")
+            mode.begin = .regex("'")
+            mode.end = .regex("'")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("\\\\'")
+            return mode
+        }()),
+        .mode(mode1),
     ]
+
+    mode1.scope = .single("variable")
+    mode1.variants = [
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\$[\\w\\d#@][\\w\\d_]*(?![\\w\\d])(?![$])")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\$\\{")
+            mode.end = .regex("\\}")
+            mode.contains = [
+                .selfReference,
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex(":-")
+                    mode.contains = [
+                        .mode(mode1),
+                    ]
+                    return mode
+                }()),
+            ]
+            return mode
+        }(),
+    ]
+
+    mode2.scope = .single("string")
+    mode2.begin = .regex("\"")
+    mode2.end = .regex("\"")
+    mode2.contains = [
+        .mode(mode3),
+        .mode(mode1),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("subst")
+            mode.begin = .regex("\\$\\(")
+            mode.end = .regex("\\)")
+            mode.contains = [
+                .mode(mode3),
+                .mode(mode2),
+            ]
+            return mode
+        }()),
+    ]
+
+    mode3.begin = .regex("\\\\[\\s\\S]")
+    mode3.relevance = 0
 
     return lang
 }
@@ -187,7 +202,5 @@ public func bashLanguage(_ hljs: HighlightJS) -> Language {
 public extension HighlightJS {
     func registerBash() {
         registerLanguage("bash", definition: bashLanguage)
-        registerLanguage("sh", definition: bashLanguage)
-        registerLanguage("zsh", definition: bashLanguage)
     }
 }

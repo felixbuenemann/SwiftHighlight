@@ -6,18 +6,18 @@ import Foundation
 /// routeros language definition
 public func routerosLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "MikroTik RouterOS script"
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+    let mode4 = Mode()
 
+    lang.name = "MikroTik RouterOS script"
     lang.aliases = ["mikrotik"]
     lang.caseInsensitive = true
-    lang.keywords = .grouped([
-        "literal": "true false yes no nothing nil null" as Any,
-        "keyword": "foreach do while for if from to step else on-error and or not in :foreach :do :while :for :if :from :to :step :else :on-error :and :or :not :in :global :local :beep :delay :put :len :typeof :pick :log :time :set :find :environment :terminal :error :execute :parse :resolve :toarray :tobool :toid :toip :toip6 :tonum :tostr :totime" as Any,
-    ])
+    lang.keywords = .grouped(["$pattern": ":?[\\w-]+" as Any, "literal": "true false yes no nothing nil null" as Any, "keyword": "foreach do while for if from to step else on-error and or not in :foreach :do :while :for :if :from :to :step :else :on-error :and :or :not :in :global :local :beep :delay :put :len :typeof :pick :log :time :set :find :environment :terminal :error :execute :parse :resolve :toarray :tobool :toid :toip :toip6 :tonum :tostr :totime" as Any])
     lang.contains = [
         .mode({
             let mode = Mode()
-            mode.illegal = .regex(".")
             mode.variants = [
                 {
                     let mode = Mode()
@@ -38,84 +38,65 @@ public func routerosLanguage(_ hljs: HighlightJS) -> Language {
                     return mode
                 }(),
             ]
+            mode.illegal = .regex(".")
             return mode
         }()),
-        .mode(CommonModes.COMMENT("^#", "$")),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("\"")
-            mode.end = .regex("\"")
-            mode.scope = .single("string")
+            mode.scope = .single("comment")
+            mode.begin = .regex("^#")
+            mode.end = .regex("$")
             mode.contains = [
-                .mode(CommonModes.BACKSLASH_ESCAPE()),
                 .mode({
                     let mode = Mode()
-                    mode.scope = .single("variable")
-                    mode.variants = [
-                        {
-                            let mode = Mode()
-                            mode.begin = .regex("\\$[\\w\\d#@][\\w\\d_]*")
-                            return mode
-                        }(),
-                        {
-                            let mode = Mode()
-                            mode.begin = .regex("\\$\\{(.*?)\\}")
-                            return mode
-                        }(),
-                    ]
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
                     return mode
                 }()),
                 .mode({
                     let mode = Mode()
-                    mode.begin = .regex("\\$\\(")
-                    mode.end = .regex("\\)")
-                    mode.scope = .single("variable")
-                    mode.contains = [
-                        /* circular ref: __ref_0 */ .mode(Mode()),
-                    ]
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
                     return mode
                 }()),
             ]
             return mode
         }()),
+        .mode(mode1),
+        .mode(mode4),
+        .mode(mode3),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("'")
-            mode.end = .regex("'")
-            mode.scope = .single("string")
-            return mode
-        }()),
-        /* circular ref: __ref_1 */ .mode(Mode()),
-        .mode({
-            let mode = Mode()
-            mode.begin = .regex("[\\w-]+=([^\\s{}[\\]()>]+)")
+            mode.begin = .regex("[\\w-]+=([^\\s{}\\[\\]()>]+)")
             mode.relevance = 0
             mode.returnBegin = true
             mode.contains = [
                 .mode({
                     let mode = Mode()
-                    mode.begin = .regex("[^=]+")
                     mode.scope = .single("attribute")
+                    mode.begin = .regex("[^=]+")
                     return mode
                 }()),
                 .mode({
                     let mode = Mode()
                     mode.begin = .regex("=")
-                    mode.relevance = 0
                     mode.endsWithParent = true
+                    mode.relevance = 0
                     mode.contains = [
-                        /* circular ref: __ref_2 */ .mode(Mode()),
-                        /* circular ref: __ref_3 */ .mode(Mode()),
-                        /* circular ref: __ref_1 */ .mode(Mode()),
+                        .mode(mode1),
+                        .mode(mode4),
+                        .mode(mode3),
                         .mode({
                             let mode = Mode()
-                            mode.begin = .regex("\\b(true|false|yes|no|nothing|nil|null)\\b")
                             mode.scope = .single("literal")
+                            mode.begin = .regex("\\b(true|false|yes|no|nothing|nil|null)\\b")
                             return mode
                         }()),
                         .mode({
                             let mode = Mode()
-                            mode.begin = .regex("(\"[^\"]*\"|[^\\s{}[\\]]+)")
+                            mode.begin = .regex("(\"[^\"]*\"|[^\\s{}\\[\\]]+)")
                             return mode
                         }()),
                     ]
@@ -126,19 +107,19 @@ public func routerosLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("\\*[0-9a-fA-F]+")
             mode.scope = .single("number")
+            mode.begin = .regex("\\*[0-9a-fA-F]+")
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("\\b(add|remove|enable|disable|set|get|print|export|edit|find|run|debug|error|info|warning)([\\s[(\\]|])")
+            mode.begin = .regex("\\b(add|remove|enable|disable|set|get|print|export|edit|find|run|debug|error|info|warning)([\\s\\[(\\]|])")
             mode.returnBegin = true
             mode.contains = [
                 .mode({
                     let mode = Mode()
-                    mode.begin = .regex("\\w+")
                     mode.scope = .single("built_in")
+                    mode.begin = .regex("\\w+")
                     return mode
                 }()),
             ]
@@ -163,6 +144,45 @@ public func routerosLanguage(_ hljs: HighlightJS) -> Language {
             return mode
         }()),
     ]
+
+    mode1.scope = .single("string")
+    mode1.begin = .regex("\"")
+    mode1.end = .regex("\"")
+    mode1.contains = [
+        .mode(mode2),
+        .mode(mode3),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("variable")
+            mode.begin = .regex("\\$\\(")
+            mode.end = .regex("\\)")
+            mode.contains = [
+                .mode(mode2),
+            ]
+            return mode
+        }()),
+    ]
+
+    mode2.begin = .regex("\\\\[\\s\\S]")
+    mode2.relevance = 0
+
+    mode3.scope = .single("variable")
+    mode3.variants = [
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\$[\\w\\d#@][\\w\\d_]*")
+            return mode
+        }(),
+        {
+            let mode = Mode()
+            mode.begin = .regex("\\$\\{(.*?)\\}")
+            return mode
+        }(),
+    ]
+
+    mode4.scope = .single("string")
+    mode4.begin = .regex("'")
+    mode4.end = .regex("'")
 
     return lang
 }

@@ -11,6 +11,7 @@ public func step21Language(_ hljs: HighlightJS) -> Language {
     lang.aliases = ["p21", "step", "stp"]
     lang.caseInsensitive = true
     lang.keywords = .grouped([
+        "$pattern": "[A-Z_][A-Z0-9_.]*" as Any,
         "keyword": ["HEADER", "ENDSEC", "DATA"] as Any,
     ])
     lang.contains = [

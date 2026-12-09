@@ -10,6 +10,7 @@ public func stanLanguage(_ hljs: HighlightJS) -> Language {
 
     lang.aliases = ["stanfuncs"]
     lang.keywords = .grouped([
+        "$pattern": "[a-zA-Z]\\w*" as Any,
         "title": ["functions", "model", "data", "parameters", "quantities", "transformed", "generated"] as Any,
         "type": ["array", "tuple", "complex", "int", "real", "vector", "complex_vector", "ordered", "positive_ordered", "simplex", "unit_vector", "row_vector", "complex_row_vector", "matrix", "complex_matrix", "cholesky_factor_corr|10", "cholesky_factor_cov|10", "corr_matrix|10", "cov_matrix|10", "void"] as Any,
         "keyword": ["for", "in", "if", "else", "while", "break", "continue", "return"] as Any,
@@ -44,7 +45,7 @@ public func stanLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("/[<,]\\s*/(?:lower|upper|offset|multiplier)/\\s*=/")
+            mode.begin = .regex("[<,]\\s*(?:lower|upper|offset|multiplier)\\s*=")
             mode.keywords = .array(["lower", "upper", "offset", "multiplier"])
 
             return mode
@@ -63,7 +64,7 @@ public func stanLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("/\\w*/(?:bernoulli|bernoulli_logit|bernoulli_logit_glm|beta|beta_binomial|beta_proportion|binomial|binomial_logit|categorical|categorical_logit|categorical_logit_glm|cauchy|chi_square|dirichlet|discrete_range|double_exponential|exp_mod_normal|exponential|frechet|gamma|gaussian_dlm_obs|gumbel|hmm_latent|hypergeometric|inv_chi_square|inv_gamma|inv_wishart|inv_wishart_cholesky|lkj_corr|lkj_corr_cholesky|logistic|loglogistic|lognormal|multi_gp|multi_gp_cholesky|multinomial|multinomial_logit|multi_normal|multi_normal_cholesky|multi_normal_prec|multi_student_cholesky_t|multi_student_t|multi_student_t_cholesky|neg_binomial|neg_binomial_2|neg_binomial_2_log|neg_binomial_2_log_glm|normal|normal_id_glm|ordered_logistic|ordered_logistic_glm|ordered_probit|pareto|pareto_type_2|poisson|poisson_log|poisson_log_glm|rayleigh|scaled_inv_chi_square|skew_double_exponential|skew_normal|std_normal|std_normal_log|student_t|uniform|von_mises|weibull|wiener|wishart|wishart_cholesky)/(_lpdf|_lupdf|_lpmf|_cdf|_lcdf|_lccdf|_qf)(?=\\s*[\\(.*\\)])/")
+            mode.begin = .regex("\\w*(?:bernoulli|bernoulli_logit|bernoulli_logit_glm|beta|beta_binomial|beta_proportion|binomial|binomial_logit|categorical|categorical_logit|categorical_logit_glm|cauchy|chi_square|dirichlet|discrete_range|double_exponential|exp_mod_normal|exponential|frechet|gamma|gaussian_dlm_obs|gumbel|hmm_latent|hypergeometric|inv_chi_square|inv_gamma|inv_wishart|inv_wishart_cholesky|lkj_corr|lkj_corr_cholesky|logistic|loglogistic|lognormal|multi_gp|multi_gp_cholesky|multinomial|multinomial_logit|multi_normal|multi_normal_cholesky|multi_normal_prec|multi_student_cholesky_t|multi_student_t|multi_student_t_cholesky|neg_binomial|neg_binomial_2|neg_binomial_2_log|neg_binomial_2_log_glm|normal|normal_id_glm|ordered_logistic|ordered_logistic_glm|ordered_probit|pareto|pareto_type_2|poisson|poisson_log|poisson_log_glm|rayleigh|scaled_inv_chi_square|skew_double_exponential|skew_normal|std_normal|std_normal_log|student_t|uniform|von_mises|weibull|wiener|wishart|wishart_cholesky)(_lpdf|_lupdf|_lpmf|_cdf|_lcdf|_lccdf|_qf)(?=\\s*[\\(.*\\)])")
             mode.scope = .single("built_in")
             mode.keywords = .array(["bernoulli", "bernoulli_logit", "bernoulli_logit_glm", "beta", "beta_binomial", "beta_proportion", "binomial", "binomial_logit", "categorical", "categorical_logit", "categorical_logit_glm", "cauchy", "chi_square", "dirichlet", "discrete_range", "double_exponential", "exp_mod_normal", "exponential", "frechet", "gamma", "gaussian_dlm_obs", "gumbel", "hmm_latent", "hypergeometric", "inv_chi_square", "inv_gamma", "inv_wishart", "inv_wishart_cholesky", "lkj_corr", "lkj_corr_cholesky", "logistic", "loglogistic", "lognormal", "multi_gp", "multi_gp_cholesky", "multinomial", "multinomial_logit", "multi_normal", "multi_normal_cholesky", "multi_normal_prec", "multi_student_cholesky_t", "multi_student_t", "multi_student_t_cholesky", "neg_binomial", "neg_binomial_2", "neg_binomial_2_log", "neg_binomial_2_log_glm", "normal", "normal_id_glm", "ordered_logistic", "ordered_logistic_glm", "ordered_probit", "pareto", "pareto_type_2", "poisson", "poisson_log", "poisson_log_glm", "rayleigh", "scaled_inv_chi_square", "skew_double_exponential", "skew_normal", "std_normal", "std_normal_log", "student_t", "uniform", "von_mises", "weibull", "wiener", "wishart", "wishart_cholesky"])
 
@@ -71,7 +72,7 @@ public func stanLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .array([.regex("~"), .regex("\\s*"), .regex("(?:bernoulli|bernoulli_logit|bernoulli_logit_glm|beta|beta_binomial|beta_proportion|binomial|binomial_logit|categorical|categorical_logit|categorical_logit_glm|cauchy|chi_square|dirichlet|discrete_range|double_exponential|exp_mod_normal|exponential|frechet|gamma|gaussian_dlm_obs|gumbel|hmm_latent|hypergeometric|inv_chi_square|inv_gamma|inv_wishart|inv_wishart_cholesky|lkj_corr|lkj_corr_cholesky|logistic|loglogistic|lognormal|multi_gp|multi_gp_cholesky|multinomial|multinomial_logit|multi_normal|multi_normal_cholesky|multi_normal_prec|multi_student_cholesky_t|multi_student_t|multi_student_t_cholesky|neg_binomial|neg_binomial_2|neg_binomial_2_log|neg_binomial_2_log_glm|normal|normal_id_glm|ordered_logistic|ordered_logistic_glm|ordered_probit|pareto|pareto_type_2|poisson|poisson_log|poisson_log_glm|rayleigh|scaled_inv_chi_square|skew_double_exponential|skew_normal|std_normal|std_normal_log|student_t|uniform|von_mises|weibull|wiener|wishart|wishart_cholesky)/(?=\\s*[\\(.*\\)])/")])
+            mode.begin = .array([.regex("~"), .regex("\\s*"), .regex("(?:bernoulli|bernoulli_logit|bernoulli_logit_glm|beta|beta_binomial|beta_proportion|binomial|binomial_logit|categorical|categorical_logit|categorical_logit_glm|cauchy|chi_square|dirichlet|discrete_range|double_exponential|exp_mod_normal|exponential|frechet|gamma|gaussian_dlm_obs|gumbel|hmm_latent|hypergeometric|inv_chi_square|inv_gamma|inv_wishart|inv_wishart_cholesky|lkj_corr|lkj_corr_cholesky|logistic|loglogistic|lognormal|multi_gp|multi_gp_cholesky|multinomial|multinomial_logit|multi_normal|multi_normal_cholesky|multi_normal_prec|multi_student_cholesky_t|multi_student_t|multi_student_t_cholesky|neg_binomial|neg_binomial_2|neg_binomial_2_log|neg_binomial_2_log_glm|normal|normal_id_glm|ordered_logistic|ordered_logistic_glm|ordered_probit|pareto|pareto_type_2|poisson|poisson_log|poisson_log_glm|rayleigh|scaled_inv_chi_square|skew_double_exponential|skew_normal|std_normal|std_normal_log|student_t|uniform|von_mises|weibull|wiener|wishart|wishart_cholesky)(?=\\s*[\\(.*\\)])")])
             mode.scope = .multi([3: "built_in"])
             return mode
         }()),
@@ -89,7 +90,7 @@ public func stanLanguage(_ hljs: HighlightJS) -> Language {
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("/(?:\\b\\d+(?:_\\d+)*(?:\\.(?:\\d+(?:_\\d+)*)?)?|\\B\\.\\d+(?:_\\d+)*)//(?:[eE][+-]?\\d+(?:_\\d+)*)?i?(?!\\w)/")
+            mode.begin = .regex("(?:\\b\\d+(?:_\\d+)*(?:\\.(?:\\d+(?:_\\d+)*)?)?|\\B\\.\\d+(?:_\\d+)*)(?:[eE][+-]?\\d+(?:_\\d+)*)?i?(?!\\w)")
             mode.scope = .single("number")
             mode.relevance = 0
             return mode

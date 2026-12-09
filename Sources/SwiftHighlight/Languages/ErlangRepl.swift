@@ -32,7 +32,7 @@ public func erlang_replLanguage(_ hljs: HighlightJS) -> Language {
         .mode(CommonModes.QUOTE_STRING_MODE()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("/\\?(::)?//([A-Z]\\w*)//((::)[A-Z]\\w*)*/")
+            mode.begin = .regex("\\?(::)?([A-Z]\\w*)((::)[A-Z]\\w*)*")
             return mode
         }()),
         .mode({

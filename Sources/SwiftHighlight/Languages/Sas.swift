@@ -29,13 +29,13 @@ public func sasLanguage(_ hljs: HighlightJS) -> Language {
         .mode({
             let mode = Mode()
             mode.begin = .array([.regex("^\\s*"), .regex("datalines;|cards;"), .regex("(?:.*\\n)+"), .regex("^\\s*;\\s*$")])
-            mode.scope = .single("[object Object]")
+            mode.scope = .multi([2: "keyword", 3: "string"])
             return mode
         }()),
         .mode({
             let mode = Mode()
             mode.begin = .array([.regex("%mend|%macro"), .regex("\\s+"), .regex("[a-zA-Z_&][a-zA-Z0-9_]*")])
-            mode.scope = .single("[object Object]")
+            mode.scope = .multi([1: "built_in", 3: "title.function"])
             return mode
         }()),
         .mode({

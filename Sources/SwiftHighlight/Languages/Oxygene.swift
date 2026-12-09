@@ -6,74 +6,195 @@ import Foundation
 /// oxygene language definition
 public func oxygeneLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
-    lang.name = "Oxygene"
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+    let mode4 = Mode()
+    let mode5 = Mode()
+    let mode6 = Mode()
+    let mode7 = Mode()
+    let mode8 = Mode()
+    let keywords1: Keywords = .grouped(["$pattern": "\\.?\\w+" as Any, "keyword": ["abstract", "add", "and", "array", "as", "asc", "asm", "aspect", "assembly", "async", "autoreleasepool", "await", "begin", "block", "break", "by", "case", "cdecl", "class", "const", "constructor", "continue", "copy", "create", "default", "delegate", "deprecated", "desc", "destructor", "dimension", "distinct", "div", "do", "downto", "dynamic", "each", "else", "empty", "end", "ensure", "enum", "equals", "event", "except", "exit", "extension", "external", "false", "field", "final", "finalization", "finalize", "finalizer", "finally", "flags", "for", "forward", "from", "function", "future", "global", "goto", "group", "has", "helper", "if", "implementation", "implements", "implies", "in", "index", "inherited", "initialization", "inline", "interface", "into", "invariants", "is", "iterator", "join", "lazy", "library", "lifetimestrategy", "locked", "locking", "loop", "mapped", "matching", "method", "mod", "module", "namespace", "nested", "new", "nil", "not", "notify", "nullable", "of", "old", "on", "operator", "optional", "or", "order", "otherwise", "out", "overload", "override", "packed", "parallel", "param", "params", "partial", "pascal", "pinned", "platform", "private", "procedure", "property", "protected", "public", "published", "queryable", "raise", "raises", "read", "readonly", "record", "reference", "register", "reintroduce", "remove", "repeat", "require", "required", "result", "reverse", "safecall", "sealed", "select", "selector", "self", "sequence", "set", "shl", "shr", "skip", "soft", "static", "stdcall", "step", "strict", "strong", "take", "then", "to", "true", "try", "tuple", "type", "unconstrained", "unit", "unmanaged", "unretained", "unsafe", "until", "uses", "using", "var", "virtual", "volatile", "weak", "where", "while", "with", "write", "xor", "yield"] as Any])
 
+    lang.name = "Oxygene"
     lang.caseInsensitive = true
-    lang.keywords = .grouped([
-        "keyword": "abstract add and array as asc aspect assembly async begin break block by case class concat const copy constructor continue create default delegate desc distinct div do downto dynamic each else empty end ensure enum equals event except exit extension external false final finalize finalizer finally flags for forward from function future global group has if implementation implements implies in index inherited inline interface into invariants is iterator join locked locking loop matching method mod module namespace nested new nil not notify nullable of old on operator or order out override parallel params partial pinned private procedure property protected public queryable raise read readonly record reintroduce remove repeat require result reverse sealed select self sequence set shl shr skip static step soft take then to true try tuple type union unit unsafe until uses using var virtual raises volatile where while with write xor yield await mapped deprecated stdcall cdecl pascal register safecall overload library platform reference packed strict published autoreleasepool selector strong weak unretained" as Any,
-    ])
-    lang.illegal = .regex("(\"|\\$[G-Zg-z]|\\/\\*|</|=>|->)")
+    lang.keywords = keywords1
+    lang.illegal = .regex("(\\$[G-Zg-z]|\\/\\*|<\\/|=>|->)")
     lang.contains = [
-        .mode(CommonModes.COMMENT("\\{", "\\}")),
-        .mode(CommonModes.COMMENT("\\(\\*", "\\*\\)")),
-        .mode(CommonModes.C_LINE_COMMENT_MODE()),
+        .mode(mode1),
+        .mode(mode2),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("'")
-            mode.end = .regex("'")
-            mode.scope = .single("string")
+            mode.scope = .single("comment")
+            mode.begin = .regex("//")
+            mode.end = .regex("$")
             mode.contains = [
                 .mode({
                     let mode = Mode()
-                    mode.begin = .regex("''")
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
                     return mode
                 }()),
             ]
             return mode
         }()),
+        .mode(mode3),
+        .mode(mode4),
+        .mode(mode5),
+        .mode(mode6),
+        .mode(mode7),
+        .mode(mode8),
         .mode({
             let mode = Mode()
-            mode.begin = .regex("(#\\d+)+")
-            mode.scope = .single("string")
+            mode.scope = .single("number")
+            mode.begin = .regex("\\b\\d+(\\.\\d+)?")
+            mode.relevance = 0
             return mode
         }()),
-        .mode(CommonModes.NUMBER_MODE()),
         .mode({
             let mode = Mode()
-            mode.end = .regex("[:;]")
-            mode.keywords = .simple("function constructor|10 destructor|10 procedure|10 method|10")
-
             mode.beginKeywords = "function constructor destructor procedure method"
+            mode.end = .regex("[\\:;]")
+            mode.keywords = .grouped(["$pattern": "[A-Za-z0-9_]+" as Any, "keyword": "function constructor|10 destructor|10 procedure|10 method|10" as Any])
             mode.contains = [
-                .mode(CommonModes.TITLE_MODE()),
                 .mode({
                     let mode = Mode()
+                    mode.scope = .single("title.function")
+                    mode.begin = .regex("[a-zA-Z]\\w*")
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("params")
                     mode.begin = .regex("\\(")
                     mode.end = .regex("\\)")
-                    mode.scope = .single("params")
-                    mode.keywords = .grouped([
-                        "__circularRef": "__ref_0" as Any,
-                    ])
-
+                    mode.keywords = keywords1
                     mode.contains = [
-                        /* circular ref: __ref_1 */ .mode(Mode()),
-                        /* circular ref: __ref_2 */ .mode(Mode()),
+                        .mode(mode3),
+                        .mode(mode4),
+                        .mode(mode5),
+                        .mode(mode6),
+                        .mode(mode7),
+                        .mode(mode8),
                     ]
                     return mode
                 }()),
-                /* circular ref: __ref_3 */ .mode(Mode()),
-                /* circular ref: __ref_4 */ .mode(Mode()),
+                .mode(mode1),
+                .mode(mode2),
             ]
             return mode
         }()),
         .mode({
             let mode = Mode()
-            mode.begin = .regex(";")
             mode.scope = .single("punctuation")
+            mode.match = .regex(";")
             mode.relevance = 0
             return mode
         }()),
     ]
+
+    mode1.scope = .single("comment")
+    mode1.begin = .regex("\\{")
+    mode1.end = .regex("\\}")
+    mode1.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+    mode1.relevance = 0
+
+    mode2.scope = .single("comment")
+    mode2.begin = .regex("\\(\\*")
+    mode2.end = .regex("\\*\\)")
+    mode2.contains = [
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("doctag")
+            mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+            mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+            mode.excludeBegin = true
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+            return mode
+        }()),
+    ]
+    mode2.relevance = 10
+
+    mode3.scope = .single("string")
+    mode3.beforeMatch = .regex("(?:^|[^#])")
+    mode3.match = .regex("#+(\"+)(?!\")[\\s\\S]*?\\1(?!\")")
+
+    mode4.scope = .single("string")
+    mode4.begin = .regex("\\$\"")
+    mode4.end = .regex("\"")
+    mode4.contains = [
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("\"\"")
+            return mode
+        }()),
+    ]
+
+    mode5.scope = .single("string")
+    mode5.begin = .regex("\\$'")
+    mode5.end = .regex("'")
+    mode5.contains = [
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("''")
+            return mode
+        }()),
+    ]
+    mode5.illegal = .regex("\\n")
+
+    mode6.scope = .single("string")
+    mode6.begin = .regex("\"")
+    mode6.end = .regex("\"")
+    mode6.contains = [
+        .mode({
+            let mode = Mode()
+            mode.match = .regex("\"\"")
+            return mode
+        }()),
+    ]
+
+    mode7.scope = .single("string")
+    mode7.begin = .regex("'")
+    mode7.end = .regex("'")
+    mode7.contains = [
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("''")
+            return mode
+        }()),
+    ]
+
+    mode8.scope = .single("string")
+    mode8.match = .regex("(#\\d+|#\\$[0-9a-fA-F]+)+")
 
     return lang
 }

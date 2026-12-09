@@ -1,132 +1,192 @@
-// Language: HAML
-// Author: Dan Allen <dan.j.allen@gmail.com>
-// Requires: ruby.js
-// Category: template
+// Auto-generated from highlight.js
+// Language: haml
 
 import Foundation
 
-/// HAML language definition
+/// haml language definition
 public func hamlLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
+    let mode1 = Mode()
+    let mode2 = Mode()
+    let mode3 = Mode()
+    let mode4 = Mode()
+    let mode5 = Mode()
+    let mode6 = Mode()
+    let mode7 = Mode()
+
     lang.name = "HAML"
     lang.caseInsensitive = true
-
-    // Doctype
-    let DOCTYPE = Mode()
-    DOCTYPE.scope = .single("meta")
-    DOCTYPE.begin = .regex("^!!!( (5|1\\\\.1|Strict|Frameset|Basic|Mobile|RDFa|XML\\\\b.*))?$")
-    DOCTYPE.relevance = 10
-
-    // Comment
-    let COMMENT = Mode()
-    COMMENT.scope = .single("comment")
-    COMMENT.begin = .regex("^\\\\s*(!=#|=#|-#|/).*$")
-    COMMENT.relevance = 0
-
-    // Ruby code
-    let RUBY_CODE = Mode()
-    RUBY_CODE.begin = .regex("^\\\\s*(-|=|!=)(?!#)")
-    RUBY_CODE.end = .regex("$")
-    RUBY_CODE.subLanguage = .single("ruby")
-    RUBY_CODE.excludeBegin = true
-    RUBY_CODE.excludeEnd = true
-
-    // Attribute value
-    let ATTR = Mode()
-    ATTR.scope = .single("attr")
-    ATTR.begin = .regex(":\\\\w+")
-
-    let HASH_VALUE = Mode()
-    HASH_VALUE.begin = .regex(":\\\\w+\\\\s*=>")
-    HASH_VALUE.end = .regex(",\\\\s+")
-    HASH_VALUE.returnBegin = true
-    HASH_VALUE.endsWithParent = true
-    HASH_VALUE.contains = [
-        .mode(ATTR),
-        .mode(CommonModes.APOS_STRING_MODE()),
-        .mode(CommonModes.QUOTE_STRING_MODE())
-    ]
-
-    // Hash attributes
-    let HASH_ATTRS = Mode()
-    HASH_ATTRS.begin = .regex("\\\\{\\\\s*")
-    HASH_ATTRS.end = .regex("\\\\s*\\\\}")
-    HASH_ATTRS.contains = [.mode(HASH_VALUE)]
-
-    // HTML-style attribute
-    let HTML_ATTR_NAME = Mode()
-    HTML_ATTR_NAME.scope = .single("attr")
-    HTML_ATTR_NAME.begin = .regex("\\\\w+")
-    HTML_ATTR_NAME.relevance = 0
-
-    let HTML_ATTR_VALUE = Mode()
-    HTML_ATTR_VALUE.begin = .regex("\\\\w+\\\\s*=")
-    HTML_ATTR_VALUE.end = .regex("\\\\s+")
-    HTML_ATTR_VALUE.returnBegin = true
-    HTML_ATTR_VALUE.endsWithParent = true
-    HTML_ATTR_VALUE.contains = [
-        .mode(HTML_ATTR_NAME),
-        .mode(CommonModes.APOS_STRING_MODE()),
-        .mode(CommonModes.QUOTE_STRING_MODE())
-    ]
-
-    // Paren attributes
-    let PAREN_ATTRS = Mode()
-    PAREN_ATTRS.begin = .regex("\\\\(\\\\s*")
-    PAREN_ATTRS.end = .regex("\\\\s*\\\\)")
-    PAREN_ATTRS.excludeEnd = true
-    PAREN_ATTRS.contains = [.mode(HTML_ATTR_VALUE)]
-
-    // Tag selector parts
-    let SELECTOR_TAG = Mode()
-    SELECTOR_TAG.scope = .single("selector-tag")
-    SELECTOR_TAG.begin = .regex("\\\\w+")
-
-    let SELECTOR_ID = Mode()
-    SELECTOR_ID.scope = .single("selector-id")
-    SELECTOR_ID.begin = .regex("#[\\\\w-]+")
-
-    let SELECTOR_CLASS = Mode()
-    SELECTOR_CLASS.scope = .single("selector-class")
-    SELECTOR_CLASS.begin = .regex("\\\\.[\\\\w-]+")
-
-    // Tag
-    let TAG = Mode()
-    TAG.scope = .single("tag")
-    TAG.begin = .regex("^\\\\s*%")
-    TAG.contains = [
-        .mode(SELECTOR_TAG),
-        .mode(SELECTOR_ID),
-        .mode(SELECTOR_CLASS),
-        .mode(HASH_ATTRS),
-        .mode(PAREN_ATTRS)
-    ]
-
-    // Expression start
-    let EXPRESSION = Mode()
-    EXPRESSION.begin = .regex("^\\\\s*[=~]\\\\s*")
-
-    // Ruby interpolation
-    let INTERPOLATION = Mode()
-    INTERPOLATION.begin = .regex("#\\\\{")
-    INTERPOLATION.end = .regex("\\\\}")
-    INTERPOLATION.subLanguage = .single("ruby")
-    INTERPOLATION.excludeBegin = true
-    INTERPOLATION.excludeEnd = true
-
     lang.contains = [
-        .mode(DOCTYPE),
-        .mode(COMMENT),
-        .mode(RUBY_CODE),
-        .mode(TAG),
-        .mode(EXPRESSION),
-        .mode(INTERPOLATION)
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("meta")
+            mode.begin = .regex("^!!!( (5|1\\.1|Strict|Frameset|Basic|Mobile|RDFa|XML\\b.*))?$")
+            mode.relevance = 10
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("comment")
+            mode.begin = .regex("^\\s*(!=#|=#|-#|/).*$")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("doctag")
+                    mode.begin = .regex("[ ]*(?=(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):)")
+                    mode.end = .regex("(TODO|FIXME|NOTE|BUG|OPTIMIZE|HACK|XXX):")
+                    mode.excludeBegin = true
+                    mode.relevance = 0
+                    return mode
+                }()),
+                .mode({
+                    let mode = Mode()
+                    mode.begin = .regex("[ ]+((?:I|a|is|so|us|to|at|if|in|it|on|[A-Za-z]+['](d|ve|re|ll|t|s|n)|[A-Za-z]+[-][a-z]+|[A-Za-z][a-z]{2,})[.]?[\\:]?([.][ ]|[ ])){3}")
+                    return mode
+                }()),
+            ]
+            mode.relevance = 0
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("^\\s*(-|=|!=)(?!#)")
+            mode.end = .regex("$")
+            mode.subLanguage = .single("ruby")
+            mode.excludeBegin = true
+            mode.excludeEnd = true
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("tag")
+            mode.begin = .regex("^\\s*%")
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("selector-tag")
+                    mode.begin = .regex("\\w+")
+                    return mode
+                }()),
+                .mode(mode1),
+                .mode(mode2),
+                .mode(mode3),
+                .mode(mode7),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.scope = .single("tag")
+            mode.begin = .regex("^\\s*(?=[.#][\\w-])")
+            mode.contains = [
+                .mode(mode1),
+                .mode(mode2),
+                .mode(mode3),
+                .mode(mode7),
+            ]
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("^\\s*[=~]\\s*")
+            return mode
+        }()),
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("#\\{")
+            mode.end = .regex("\\}")
+            mode.subLanguage = .single("ruby")
+            mode.excludeBegin = true
+            mode.excludeEnd = true
+            return mode
+        }()),
+    ]
+
+    mode1.scope = .single("selector-id")
+    mode1.match = .regex("#[\\w-]+")
+
+    mode2.scope = .single("selector-class")
+    mode2.match = .regex("\\.[\\w-]+")
+
+    mode3.begin = .regex("\\{")
+    mode3.end = .regex("\\}")
+    mode3.contains = [
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex(":\\w+\\s*=>")
+            mode.end = .regex(",\\s+")
+            mode.returnBegin = true
+            mode.endsWithParent = true
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("attr")
+                    mode.match = .regex(":\\w+")
+                    return mode
+                }()),
+                .mode(mode4),
+                .mode(mode6),
+                .mode({
+                    let mode = Mode()
+                    mode.match = .regex("\\w+")
+                    return mode
+                }()),
+            ]
+            return mode
+        }()),
+    ]
+
+    mode4.scope = .single("string")
+    mode4.begin = .regex("'")
+    mode4.end = .regex("'")
+    mode4.illegal = .regex("\\n")
+    mode4.contains = [
+        .mode(mode5),
+    ]
+
+    mode5.begin = .regex("\\\\[\\s\\S]")
+    mode5.relevance = 0
+
+    mode6.scope = .single("string")
+    mode6.begin = .regex("\"")
+    mode6.end = .regex("\"")
+    mode6.illegal = .regex("\\n")
+    mode6.contains = [
+        .mode(mode5),
+    ]
+
+    mode7.begin = .regex("\\(")
+    mode7.end = .regex("\\)")
+    mode7.contains = [
+        .mode({
+            let mode = Mode()
+            mode.begin = .regex("\\w+\\s*=")
+            mode.end = .regex("\\s+")
+            mode.returnBegin = true
+            mode.endsWithParent = true
+            mode.contains = [
+                .mode({
+                    let mode = Mode()
+                    mode.scope = .single("attr")
+                    mode.match = .regex("\\w+")
+                    return mode
+                }()),
+                .mode(mode4),
+                .mode(mode6),
+                .mode({
+                    let mode = Mode()
+                    mode.match = .regex("\\w+")
+                    return mode
+                }()),
+            ]
+            return mode
+        }()),
     ]
 
     return lang
 }
 
-/// Register HAML language
+/// Register haml language
 public extension HighlightJS {
     func registerHaml() {
         registerLanguage("haml", definition: hamlLanguage)

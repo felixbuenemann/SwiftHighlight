@@ -10,6 +10,7 @@ public func jboss_cliLanguage(_ hljs: HighlightJS) -> Language {
 
     lang.aliases = ["wildfly-cli"]
     lang.keywords = .grouped([
+        "$pattern": "[a-z\\-]+" as Any,
         "keyword": "alias batch cd clear command connect connection-factory connection-info data-source deploy deployment-info deployment-overlay echo echo-dmr help history if jdbc-driver-info jms-queue|20 jms-topic|20 ls patch pwd quit read-attribute read-operation reload rollout-plan run-batch set shutdown try unalias undeploy unset version xa-data-source" as Any,
         "literal": "true false" as Any,
     ])

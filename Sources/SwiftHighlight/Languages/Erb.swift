@@ -7,6 +7,7 @@ import Foundation
 public func erbLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
     lang.name = "ERB"
+    lang.subLanguage = .single("xml")
 
     lang.contains = [
         .mode(CommonModes.COMMENT("<%#", "%>")),

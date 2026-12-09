@@ -7,6 +7,7 @@ import Foundation
 public func vbscript_htmlLanguage(_ hljs: HighlightJS) -> Language {
     let lang = Language()
     lang.name = "VBScript in HTML"
+    lang.subLanguage = .single("xml")
 
     lang.contains = [
         .mode({

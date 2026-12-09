@@ -17,6 +17,7 @@ public func clojure_replLanguage(_ hljs: HighlightJS) -> Language {
                 {
                     let mode = Mode()
                     mode.end = .regex("$")
+                    mode.subLanguage = .single("clojure")
                     return mode
                 }()
             }()

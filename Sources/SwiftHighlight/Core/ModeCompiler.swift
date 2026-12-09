@@ -9,8 +9,8 @@ public final class ModeCompiler {
     private let caseInsensitive: Bool
     private let unicodeRegex: Bool
 
-    private var compiledModeCache: [ObjectIdentifier: CompiledMode] = [:]
-    private var extensionApplied: Set<ObjectIdentifier> = []
+    // Retain temporary source modes for the lifetime of the identity cache.
+    private var compiledModeCache: [ObjectIdentifier: (raw: Mode, compiled: CompiledMode)] = [:]
 
     public init(language: Language) {
         self.language = language
@@ -60,10 +60,10 @@ public final class ModeCompiler {
     ) throws -> CompiledMode {
         let modeID = ObjectIdentifier(mode)
         if let cached = compiledModeCache[modeID] {
-            return cached
+            return cached.compiled
         }
 
-        applyExtensionsIfNeeded(mode, parent: parentRaw)
+        applyExtensions(mode, parent: parentRaw)
 
         let compiled: CompiledMode
         if mode is Language {
@@ -71,7 +71,7 @@ public final class ModeCompiler {
         } else {
             compiled = CompiledMode()
         }
-        compiledModeCache[modeID] = compiled
+        compiledModeCache[modeID] = (mode, compiled)
 
         // Keyword pattern defaults to /\w+/ unless overridden by `$pattern`.
         var keywordPattern = "\\w+"
@@ -120,7 +120,7 @@ public final class ModeCompiler {
             compiled.illegalRe = try compilePattern(illegal)
         }
 
-        if let scope = mode.scope, case .single(let value) = scope {
+        if let scope = mode.scope, case .single(let value) = scope, !value.isEmpty {
             compiled.scope = value
         }
         compiled.beginScope = mode.beginScope
@@ -138,6 +138,7 @@ public final class ModeCompiler {
         compiled.relevance = mode.relevance ?? 1
 
         compiled.beforeBegin = mode.beforeBegin
+        compiled.subLanguage = mode.subLanguage
         compiled.onBegin = mode.onBegin
         compiled.onEnd = mode.onEnd
 
@@ -170,11 +171,7 @@ public final class ModeCompiler {
 
     // MARK: Compiler Extensions
 
-    private func applyExtensionsIfNeeded(_ mode: Mode, parent: Mode?) {
-        let id = ObjectIdentifier(mode)
-        if extensionApplied.contains(id) { return }
-        extensionApplied.insert(id)
-
+    private func applyExtensions(_ mode: Mode, parent: Mode?) {
         scopeClassName(mode)
         compileMatch(mode)
         multiClass(mode)
@@ -209,21 +206,12 @@ public final class ModeCompiler {
             mode.scope = nil
         }
 
-        if let beginScope = mode.beginScope, case .single(let wrap) = beginScope {
-            mode.beginScope = .multi([0: wrap])
-            mode._beginScopeEmit = [0]
-        }
-        if let endScope = mode.endScope, case .single(let wrap) = endScope {
-            mode.endScope = .multi([0: wrap])
-            mode._endScopeEmit = [0]
-        }
-
         beginMultiClass(mode)
         endMultiClass(mode)
     }
 
     private func beginMultiClass(_ mode: Mode) {
-        guard case .array(let parts)? = mode.begin else { return }
+        guard case .array(let parts)? = mode.begin, !parts.isEmpty else { return }
         guard let scope = mode.beginScope, case .multi(let labels) = scope else { return }
 
         if mode.skip == true || mode.excludeBegin == true || mode.returnBegin == true {
@@ -237,7 +225,7 @@ public final class ModeCompiler {
     }
 
     private func endMultiClass(_ mode: Mode) {
-        guard case .array(let parts)? = mode.end else { return }
+        guard case .array(let parts)? = mode.end, !parts.isEmpty else { return }
         guard let scope = mode.endScope, case .multi(let labels) = scope else { return }
 
         if mode.skip == true || mode.excludeEnd == true || mode.returnEnd == true {
@@ -300,10 +288,7 @@ public final class ModeCompiler {
         guard parent != nil else { return }
         guard let beginKeywords = mode.beginKeywords, !beginKeywords.isEmpty else { return }
 
-        let alternatives = beginKeywords
-            .split(separator: " ")
-            .map { NSRegularExpression.escapedPattern(for: String($0)) }
-            .joined(separator: "|")
+        let alternatives = beginKeywords.replacingOccurrences(of: " ", with: "|")
 
         mode.begin = .regex("\\b(\(alternatives))(?!\\.)(?=\\b|\\s)")
         mode.beforeBegin = { match, response in

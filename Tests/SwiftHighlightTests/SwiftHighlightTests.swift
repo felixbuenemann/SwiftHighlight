@@ -143,7 +143,91 @@ final class SwiftHighlightTests: XCTestCase {
         // Language returns display name (e.g., "JavaScript") not registration key
         XCTAssertNotNil(result.language)
         XCTAssertTrue(result.language?.lowercased().contains("javascript") ?? false)
+        XCTAssertTrue(result.value.contains("<span class=\"hljs-title function_\">hello</span>"))
         XCTAssertTrue(result.relevance >= 0)
+    }
+
+    func testJavaScriptTaggedTemplatePreservesNestedXMLScopes() {
+        Languages.registerAll(hljs)
+
+        let code = #"const value = html`<div class="a${name}b"></div>`;"#
+        let result = hljs.highlight(code, language: "javascript")
+
+        XCTAssertTrue(result.value.contains(#"<span class="hljs-subst">${name}</span>"#))
+        XCTAssertTrue(result.value.contains(
+            #"<span class="language-xml"><span class="hljs-tag"><span class="hljs-string">b&quot;</span>&gt;</span>"#
+        ))
+    }
+
+    func testCppRawStringRequiresTheOpeningDelimiter() {
+        hljs.registerCpp()
+
+        let result = hljs.highlight(#"auto s = R"tag(first)wrong" still)tag";"#, language: "cpp")
+
+        XCTAssertTrue(result.value.contains(#"<span class="hljs-string">R&quot;tag(first)wrong&quot; still)tag&quot;</span>;"#))
+    }
+
+    func testNamedGroupsCountWhenCombiningBackreferences() throws {
+        let combined = RegexHelpers.rewriteBackreferences([#"(?<letter>[A-Z])"#, #"([0-9])\1"#])
+        let regex = try RegexHelpers.compile(combined)
+
+        XCTAssertEqual(RegexHelpers.exec(regex, "44")?.fullMatch, "44")
+        XCTAssertNil(RegexHelpers.exec(regex, "45"))
+    }
+
+    func testBuiltInGrammarsCompileAndNewLanguagesHighlight() {
+        Languages.registerAll(hljs)
+
+        XCTAssertEqual(Languages.count, 194)
+        XCTAssertEqual(Set(hljs.listLanguages()), Set(Languages.all))
+        for language in Languages.all {
+            XCTAssertNotNil(hljs.getLanguage(language), language)
+        }
+
+        let desktop = hljs.highlight("[Desktop Entry]\nName=Example", language: "desktop")
+        XCTAssertTrue(desktop.value.contains(#"<span class="hljs-section">[Desktop Entry]</span>"#))
+        let odin = hljs.highlight("main :: proc() {}", language: "odinlang")
+        XCTAssertTrue(odin.value.contains(#"<span class="hljs-title function_">main</span>"#))
+    }
+
+    func testTypeScriptRegexLiteralAndDivision() {
+        hljs.registerTypescript()
+
+        let result = hljs.highlight("const pattern = /a[bc]+/g; const divided = a / b;", language: "typescript")
+
+        XCTAssertEqual(
+            result.value,
+            #"<span class="hljs-keyword">const</span> pattern = <span class="hljs-regexp">/a[bc]+/g</span>; <span class="hljs-keyword">const</span> divided = a / b;"#
+        )
+    }
+
+    func testJuliaUnicodeKeywordPattern() {
+        hljs.registerJulia()
+
+        let result = hljs.highlight("x = π", language: "julia")
+
+        XCTAssertEqual(result.value, #"x = <span class="hljs-literal">π</span>"#)
+    }
+
+    func testLiveScriptLanguageKeywords() {
+        hljs.registerLivescript()
+
+        let result = hljs.highlight("unless yes then print 23", language: "livescript")
+
+        XCTAssertEqual(
+            result.value,
+            #"<span class="hljs-keyword">unless</span> <span class="hljs-literal">yes</span> <span class="hljs-keyword">then</span> <span class="hljs-built_in">print</span> <span class="hljs-number">23</span>"#
+        )
+    }
+
+    func testYAMLNestedFlowCollections() {
+        hljs.registerYaml()
+
+        let result = hljs.highlight("map: {items: [1, {nested: true}]}\nnext: false", language: "yaml")
+
+        XCTAssertFalse(result.illegal)
+        XCTAssertTrue(result.value.contains(#"<span class="hljs-attr">nested:</span> <span class="hljs-literal">true</span>"#))
+        XCTAssertTrue(result.value.contains(#"<span class="hljs-attr">next:</span> <span class="hljs-literal">false</span>"#))
     }
 
     func testPythonLanguage() {
@@ -160,6 +244,36 @@ final class SwiftHighlightTests: XCTestCase {
         // Language returns display name (e.g., "Python") not registration key
         XCTAssertNotNil(result.language)
         XCTAssertTrue(result.language?.lowercased().contains("python") ?? false)
+    }
+
+    func testRubyConstantsAndClassReferences() {
+        Languages.registerAll(hljs)
+
+        let code = """
+        ROLES = [:sts]
+        Partner.where(id: 1)
+        OpenStruct.new(value: 1)
+        ActiveRecord::Base.new()
+        """
+
+        let result = hljs.highlight(code, language: "ruby")
+
+        XCTAssertTrue(
+            result.value.contains("hljs-variable constant_\">ROLES</span>"),
+            "ALL_CAPS constants should be highlighted as variable.constant"
+        )
+        XCTAssertTrue(
+            result.value.contains("hljs-title class_\">Partner</span>"),
+            "CamelCase class references should be highlighted as title.class"
+        )
+        XCTAssertTrue(
+            result.value.contains("hljs-title class_\">OpenStruct</span>"),
+            "Object creation receiver should be highlighted as title.class"
+        )
+        XCTAssertTrue(
+            result.value.contains("hljs-title class_\">ActiveRecord::Base</span>"),
+            "Namespaced class references should be highlighted as title.class"
+        )
     }
 
     func testJSONLanguage() {

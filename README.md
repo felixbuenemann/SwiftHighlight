@@ -4,7 +4,7 @@ A Swift port of [highlight.js](https://highlightjs.org/) for syntax highlighting
 
 ## Features
 
-- **192 languages** supported out of the box
+- **194 languages** supported out of the box
 - Pure Swift implementation with no dependencies
 - Cross-platform: macOS, iOS, tvOS, watchOS
 - Auto-detection of language
@@ -119,7 +119,7 @@ struct CodeView: View {
 
 ## Supported Languages
 
-SwiftHighlight supports 192 languages including:
+SwiftHighlight supports 194 languages including:
 
 - **Popular**: JavaScript, TypeScript, Python, Ruby, Java, C, C++, C#, Go, Rust, Swift, Kotlin, PHP
 - **Web**: HTML, CSS, SCSS, Less, JSON, XML, Markdown
@@ -150,8 +150,22 @@ Example classes:
 
 ## Credits
 
-This is a Swift port of [highlight.js](https://github.com/highlightjs/highlight.js) by Ivan Sagalaev and contributors. The language definitions were converted from the original JavaScript implementations.
+This is a Swift port of [highlight.js](https://github.com/highlightjs/highlight.js) by Ivan Sagalaev and contributors. The built-in grammar updates are synced through highlight.js commit [`d483940c`](https://github.com/highlightjs/highlight.js/commit/d483940ce587d1074b055024c30b7fa0ffff9b48), which reports version 11.12.0.
+
+Regenerate a grammar from the sibling highlight.js checkout with Node.js 22.15 or newer.
+
+```sh
+node tools/convert-languages.js swift
+```
+
+Pass `--source /path/to/highlight.js/src` to use a different checkout. Use `--all` to regenerate every built-in grammar.
+
+Run the upstream markup fixtures against the Swift port using the same checkout.
+
+```sh
+HIGHLIGHT_JS_CHECKOUT=../highlight.js swift test --filter UpstreamMarkupTests
+```
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+SwiftHighlight is distributed under the [MIT License](LICENSE). The port includes code derived from highlight.js under its [BSD 3-Clause License](LICENSE.highlight.js) and accompanying [notice](NOTICE.txt).
