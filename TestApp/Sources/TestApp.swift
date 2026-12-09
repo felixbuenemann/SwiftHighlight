@@ -47,12 +47,31 @@ struct TestApp: App {
     }
 }
 
+enum ThemeChoice: String, CaseIterable, Identifiable {
+    case github = "GitHub"
+    case xcode = "Xcode"
+    case vs = "VS Code"
+
+    var id: String { rawValue }
+
+    var pair: ThemePair {
+        switch self {
+        case .github: .github
+        case .xcode: .xcode
+        case .vs: .vs
+        }
+    }
+}
+
 struct ContentView: View {
     let initialURL: URL?
     @State private var code: AttributedString = AttributedString("Open a file to highlight...")
     @State private var fileName: String = "No file selected"
     @State private var detectedLanguage: String = "–"
     @State private var showFileImporter = false
+    @State private var themeChoice: ThemeChoice = .github
+    @State private var currentFile: (source: String, fileExtension: String)?
+    @State private var highlightID = UUID()
     @Environment(\.colorScheme) private var colorScheme
 
     private let hljs: HighlightJS = {
@@ -80,19 +99,39 @@ struct ContentView: View {
                 await loadFile(at: url)
             }
         }
+        .onChange(of: themeChoice) { _ in
+            Task { await rehighlight() }
+        }
+        .onChange(of: colorScheme) { _ in
+            Task { await rehighlight() }
+        }
     }
 
     private var toolbar: some View {
         HStack {
             Button("Open File...") { showFileImporter = true }
                 .keyboardShortcut("o")
+            Picker("Theme", selection: $themeChoice) {
+                ForEach(ThemeChoice.allCases) { choice in
+                    Text(choice.rawValue).tag(choice)
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 200)
+            .labelsHidden()
             Spacer()
             Text(fileName).foregroundStyle(.secondary)
             Text("Language: \(detectedLanguage)")
                 .foregroundStyle(.secondary)
                 .padding(.leading, 8)
         }
-        .padding(8)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var currentTheme: Theme {
+        colorScheme == .dark ? themeChoice.pair.dark : themeChoice.pair.light
     }
 
     private var codeView: some View {
@@ -103,32 +142,40 @@ struct ContentView: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .background(colorScheme == .dark ? Color.black : Color.white)
+        .background(Color(nsColor: currentTheme.backgroundColor ?? .textBackgroundColor))
     }
 
     private func handleFile(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
-        guard url.startAccessingSecurityScopedResource() else { return }
-        defer { url.stopAccessingSecurityScopedResource() }
         Task { await loadFile(at: url) }
     }
 
     private func loadFile(at url: URL) async {
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            code = AttributedString("Failed to read file.")
-            return
-        }
-        guard let source = String(data: data, encoding: .utf8) else {
-            code = AttributedString("Failed to read file.")
-            return
-        }
+        let data: Data? = {
+            let hasAccess = url.startAccessingSecurityScopedResource()
+            defer {
+                if hasAccess { url.stopAccessingSecurityScopedResource() }
+            }
+            return try? Data(contentsOf: url)
+        }()
 
         fileName = url.lastPathComponent
-        let ext = url.pathExtension.lowercased()
-        let theme = colorScheme == .dark ? Theme.githubDark : Theme.githubLight
+        guard let data, let source = String(data: data, encoding: .utf8) else {
+            currentFile = nil
+            highlightID = UUID()
+            detectedLanguage = "–"
+            code = AttributedString("Failed to read file.")
+            return
+        }
+        currentFile = (source, url.pathExtension.lowercased())
+        await rehighlight()
+    }
+
+    private func rehighlight() async {
+        guard let (source, ext) = currentFile else { return }
+        let requestID = UUID()
+        highlightID = requestID
+        let theme = currentTheme
         let highlighter = hljs
 
         let (attr, lang) = await Task.detached {
@@ -141,6 +188,7 @@ struct ContentView: View {
             }
         }.value
 
+        guard requestID == highlightID else { return }
         detectedLanguage = lang
         code = attr
     }
